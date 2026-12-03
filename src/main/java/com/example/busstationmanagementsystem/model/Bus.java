@@ -1,9 +1,21 @@
 package com.example.busstationmanagementsystem.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "bus")
 public class Bus {
+    @Id
+    @Column(length = 20)
     private String id = IdGenerator.generate("B");
     private String registrationNumber;
     private int capacity;
+    @Enumerated(EnumType.STRING)
     private BusStatus status;
     private String model; // erweiterung
     private int manufactureYear; // erweiterung
