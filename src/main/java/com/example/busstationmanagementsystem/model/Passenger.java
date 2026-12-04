@@ -2,12 +2,24 @@ package com.example.busstationmanagementsystem.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "passenger")
 public class Passenger {
+    @Id
+    @Column(length = 40)
     private String id = IdGenerator.generate("P");
     private String name;
     private String currency;
     private String email; // erweiterung
+    @OneToMany
+    @JoinColumn(name = "passenger_id", referencedColumnName = "id", insertable = false, updatable = false)
     private List<Ticket> tickets = new ArrayList<>();
 
     public Passenger() {

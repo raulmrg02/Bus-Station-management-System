@@ -1,5 +1,10 @@
 package com.example.busstationmanagementsystem.model;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("TRIP_MANAGER")
 public class TripManager extends Staff {
     private String employeeCode;
 

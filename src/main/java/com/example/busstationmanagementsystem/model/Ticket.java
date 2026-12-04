@@ -1,8 +1,19 @@
 package com.example.busstationmanagementsystem.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "ticket")
 public class Ticket {
-    private String id;
+    @Id
+    @Column(length = 40)
+    private String id = IdGenerator.generate("T");
+    @Column(name = "trip_id", length = 40)
     private String tripId;
+    @Column(name = "passenger_id", length = 40)
     private String passengerId;
     private String seatNumber;
     private double price;

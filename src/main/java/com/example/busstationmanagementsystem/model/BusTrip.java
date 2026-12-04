@@ -3,15 +3,34 @@ package com.example.busstationmanagementsystem.model;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "bus_trip")
 public class BusTrip {
+    @Id
+    @Column(length = 40)
     private String id = IdGenerator.generate("TR");
+    @Column(name = "route_id", length = 40)
     private String routeId;
+    @Column(name = "bus_id", length = 40)
     private String busId;
     private LocalDateTime startTime;
     private LocalDateTime arrivalTime; // erweiterung
+    @OneToMany
+    @JoinColumn(name = "trip_id", referencedColumnName = "id", insertable = false, updatable = false)
     private List<Ticket> tickets = new ArrayList<>();
+    @OneToMany
+    @JoinColumn(name = "trip_id", referencedColumnName = "id", insertable = false, updatable = false)
     private List<DutyAssignment> assignments = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
     private TripStatus status;
 
     public BusTrip() {

@@ -1,9 +1,23 @@
 package com.example.busstationmanagementsystem.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "duty_assignment")
 public class DutyAssignment {
+    @Id
+    @Column(length = 40)
     private String id = IdGenerator.generate("DA");
+    @Column(name = "trip_id", length = 40)
     private String tripId;
+    @Column(name = "staff_id", length = 40)
     private String staffId;
+    @Enumerated(EnumType.STRING)
     private DutyRole role;
 
     public DutyAssignment() {

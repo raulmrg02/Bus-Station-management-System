@@ -3,12 +3,30 @@ package com.example.busstationmanagementsystem.model;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
+@Entity
+@Table(name = "bus_route")
 public class Route {
+    @Id
+    @Column(length = 40)
     private String id = IdGenerator.generate("RT");
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "origin_station_id")
     private BusStation origin;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "destination_station_id")
     private BusStation destination;
     private BigDecimal distance;
+    @OneToMany
+    @JoinColumn(name = "route_id", referencedColumnName = "id", insertable = false, updatable = false)
     private List<BusTrip> trips = new ArrayList<>();
 
     public Route() {
