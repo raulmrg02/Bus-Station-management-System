@@ -47,15 +47,15 @@ class MemoryDataInitializerTests {
     private TicketService ticketService;
 
     @Test
-    void initializesFiveLinkedExamplesForEachModel() {
-        assertEquals(5, busService.getAllBuses().size());
-        assertEquals(5, busStationService.getAllStations().size());
-        assertEquals(5, routeService.getAllRoutes().size());
-        assertEquals(5, busTripService.getAllTrips().size());
-        assertEquals(5, passengerService.getAllPassengers().size());
-        assertEquals(5, staffService.getAllStaff().size());
-        assertEquals(5, dutyAssignmentService.getAllAssignments().size());
-        assertEquals(5, ticketService.getAllTickets().size());
+    void initializesTenLinkedExamplesForEachModel() {
+        assertEquals(10, busService.getAllBuses().size());
+        assertEquals(10, busStationService.getAllStations().size());
+        assertEquals(10, routeService.getAllRoutes().size());
+        assertEquals(10, busTripService.getAllTrips().size());
+        assertEquals(10, passengerService.getAllPassengers().size());
+        assertEquals(10, staffService.getAllStaff().size());
+        assertEquals(10, dutyAssignmentService.getAllAssignments().size());
+        assertEquals(10, ticketService.getAllTickets().size());
 
         assertTrue(staffService.getAllDrivers().size() > 0);
         assertTrue(staffService.getAllTripManagers().size() > 0);
@@ -77,7 +77,7 @@ class MemoryDataInitializerTests {
                             URI.create("http://localhost:" + port + "/" + endpoint)).GET().build(),
                     HttpResponse.BodyHandlers.ofString());
             assertEquals(200, response.statusCode(), endpoint);
-            assertEquals(6, response.body().split("<tr>", -1).length - 1, endpoint);
+            assertEquals(11, response.body().split("<tr>", -1).length - 1, endpoint);
             assertTrue(response.body().contains("MEM-"), endpoint);
         }
     }
@@ -89,11 +89,11 @@ class MemoryDataInitializerTests {
 
         Ticket addedTicket = ticketService.bookTicket(
                 new Ticket("MEM-TICKET-CHECK", "MEM-TRIP-01", "MEM-PASSENGER-02", "02A", 30.0));
-        assertEquals(6, ticketService.getAllTickets().size());
+        assertEquals(11, ticketService.getAllTickets().size());
         assertTrue(busTripService.getTripById("MEM-TRIP-01").getTickets().stream()
                 .anyMatch(ticket -> ticket.getId().equals(addedTicket.getId())));
         assertTrue(ticketService.deleteTicket(addedTicket.getId()));
-        assertEquals(5, ticketService.getAllTickets().size());
+        assertEquals(10, ticketService.getAllTickets().size());
         assertEquals(1, busTripService.getTripById("MEM-TRIP-01").getTickets().size());
     }
 }

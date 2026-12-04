@@ -11,11 +11,11 @@ docker compose up -d
 ## Storage configuration
 
 Choose exactly one storage profile. The default `file` profile persists data in JSON files. The `memory` profile stores
-data in memory and starts with five sample records for each model; all memory data is lost when the application stops.
+data in memory and starts with ten sample records for each model; all memory data is lost when the application stops.
 Do not activate both profiles together. File storage uses the `src/main/resources/data` directory relative to the
 application's working directory, and file-mode changes are written there.
 
-To start with the five in-memory sample records:
+To start with the ten in-memory sample records:
 
 ```shell
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=memory

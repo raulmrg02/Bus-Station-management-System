@@ -15,7 +15,7 @@ import java.util.List;
 @Component
 @Profile("memory")
 public class MemoryDataInitializer implements ApplicationRunner {
-    private static final int SAMPLE_COUNT = 5;
+    private static final int SAMPLE_COUNT = 10;
 
     private final BusService busService;
     private final BusStationService busStationService;
