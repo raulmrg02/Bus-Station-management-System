@@ -1,4 +1,4 @@
-package com.example.busstationmanagementsystem;
+package com.example.busstationmanagementsystem.config;
 
 import com.example.busstationmanagementsystem.model.*;
 import com.example.busstationmanagementsystem.service.*;
