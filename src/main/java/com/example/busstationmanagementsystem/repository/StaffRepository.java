@@ -6,9 +6,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
@@ -73,7 +76,8 @@ public class StaffRepository extends InMemoryRepository<Staff, String> {
                 return;
             }
             List<DutyAssignment> assignments = objectMapper.readValue(
-                    assignmentFile, new TypeReference<List<DutyAssignment>>() {});
+                    assignmentFile, new TypeReference<List<DutyAssignment>>() {
+                    });
             storage.values().forEach(staff -> staff.getAssignments().clear());
             for (DutyAssignment assignment : assignments) {
                 Staff staff = storage.get(assignment.getStaffId());
@@ -129,6 +133,41 @@ public class StaffRepository extends InMemoryRepository<Staff, String> {
             } catch (IOException exception) {
                 throw new UncheckedIOException("Failed to write JSON to " + file, exception);
             }
+        }
+    }
+
+    @Repository
+    @Profile("mysql")
+    @Transactional
+    public static class StaffMysqlRepository implements CrudRepository<Staff, String> {
+        @PersistenceContext
+        private EntityManager entityManager;
+
+        @Override
+        public Staff save(Staff entity) {
+            return entityManager.merge(entity);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public Optional<Staff> findById(String id) {
+            return Optional.ofNullable(entityManager.find(Staff.class, id));
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public List<Staff> findAll() {
+            return entityManager.createQuery("select e from Staff e", Staff.class).getResultList();
+        }
+
+        @Override
+        public boolean deleteById(String id) {
+            Staff entity = entityManager.find(Staff.class, id);
+            if (entity == null) {
+                return false;
+            }
+            entityManager.remove(entity);
+            return true;
         }
     }
 }
