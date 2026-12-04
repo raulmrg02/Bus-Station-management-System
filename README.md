@@ -1,5 +1,13 @@
 # Bus Station Management System (Thema 1)
 
+## Docker
+
+Start the MySQL container defined in `docker-compose.yml` with:
+
+```shell
+docker compose up -d
+```
+
 ## Storage configuration
 
 Choose exactly one storage profile. The default `file` profile persists data in JSON files. The `memory` profile stores
