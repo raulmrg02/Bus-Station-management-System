@@ -3,7 +3,9 @@ package com.example.busstationmanagementsystem.controller;
 import com.example.busstationmanagementsystem.model.BusTrip;
 import com.example.busstationmanagementsystem.model.TripStatus;
 import com.example.busstationmanagementsystem.service.BusTripService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,8 +48,14 @@ public class BusTripController {
 
     @PostMapping
     public String createTrip(
-            @ModelAttribute("trip") BusTrip trip,
+            @Valid @ModelAttribute("trip") BusTrip trip,
+            BindingResult bindingResult,
             Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("statuses", TripStatus.values());
+            model.addAttribute("isUpdate", false);
+            return "bus-trip/form";
+        }
         try {
             tripService.scheduleTrip(trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
@@ -61,9 +69,15 @@ public class BusTripController {
 
     @PostMapping("/{id}")
     public String updateTrip(@PathVariable("id") String id,
-                             @ModelAttribute("trip") BusTrip trip,
+                             @Valid @ModelAttribute("trip") BusTrip trip,
+                             BindingResult bindingResult,
                              Model model) {
-       try {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("statuses", TripStatus.values());
+            model.addAttribute("isUpdate", true);
+            return "bus-trip/form";
+        }
+        try {
            tripService.updateTrip(id, trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());

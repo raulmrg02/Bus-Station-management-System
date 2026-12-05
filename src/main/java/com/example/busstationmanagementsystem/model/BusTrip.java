@@ -3,33 +3,41 @@ package com.example.busstationmanagementsystem.model;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 @Entity
 @Table(name = "bus_trip")
 public class BusTrip {
     @Id
     @Column(length = 40)
+    @NotBlank(message = "Trip ID is required")
+    @Size(max = 40, message = "Trip ID can have at most 40 characters")
     private String id = IdGenerator.generate("TR");
     @Column(name = "route_id", length = 40)
+    @NotBlank(message = "Route ID is required")
     private String routeId;
     @Column(name = "bus_id", length = 40)
+    @NotBlank(message = "Bus ID is required")
     private String busId;
+    @NotNull(message = "Start time is required")
     private LocalDateTime startTime;
+    @NotNull(message = "Arrival time is required")
     private LocalDateTime arrivalTime; // erweiterung
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     @JoinColumn(name = "trip_id", referencedColumnName = "id", insertable = false, updatable = false)
     private List<Ticket> tickets = new ArrayList<>();
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     @JoinColumn(name = "trip_id", referencedColumnName = "id", insertable = false, updatable = false)
     private List<DutyAssignment> assignments = new ArrayList<>();
+    @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)
     private TripStatus status;
 

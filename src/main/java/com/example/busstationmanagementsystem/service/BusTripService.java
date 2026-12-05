@@ -37,7 +37,7 @@ public class BusTripService {
         if (busTripRepository.findById(trip.getId()).isPresent()) {
             throw new IllegalArgumentException("Bus trip already exists with ID: " + trip.getId());
         }
-        Route route = validateTrip(trip);
+        Route route = validateTrip(trip, null);
         BusTrip savedTrip = busTripRepository.save(trip);
         addTripToRouteAndStations(savedTrip, route);
         return savedTrip;
@@ -46,7 +46,7 @@ public class BusTripService {
     public BusTrip updateTrip(String id, BusTrip updatedTrip) {
         BusTrip existingTrip = busTripRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("BusTrip not found: " + id));
-        Route route = validateTrip(updatedTrip);
+        Route route = validateTrip(updatedTrip, id);
         removeTripFromRouteAndStations(existingTrip);
         updatedTrip.setId(id);
         updatedTrip.setTickets(existingTrip.getTickets());
@@ -100,7 +100,7 @@ public class BusTripService {
         });
     }
 
-    private Route validateTrip(BusTrip trip) {
+    private Route validateTrip(BusTrip trip, String excludedId) {
         if (trip.getRouteId() == null || trip.getRouteId().isBlank()) {
             throw new IllegalArgumentException("Trip route is required");
         }
@@ -110,6 +110,9 @@ public class BusTripService {
         if (trip.getStartTime() == null) {
             throw new IllegalArgumentException("Trip start time is required");
         }
+        if (trip.getArrivalTime() == null) {
+            throw new IllegalArgumentException("Trip arrival time is required");
+        }
         Route route = routeRepository.findById(trip.getRouteId())
                 .orElseThrow(() -> new NoSuchElementException("Assigned route does not exist: " + trip.getRouteId()));
         Bus bus = busRepository.findById(trip.getBusId())
@@ -117,8 +120,17 @@ public class BusTripService {
         if (bus.getStatus() != BusStatus.ACTIVE) {
             throw new IllegalStateException("Cannot schedule trip with a non-active bus");
         }
-        if (trip.getArrivalTime() != null && trip.getArrivalTime().isBefore(trip.getStartTime())) {
-            throw new IllegalArgumentException("Arrival time cannot be before start time");
+        if (!trip.getArrivalTime().isAfter(trip.getStartTime())) {
+            throw new IllegalArgumentException("Arrival time must be after start time");
+        }
+        boolean overlapping = busTripRepository.findAll().stream()
+                .filter(other -> excludedId == null || !excludedId.equals(other.getId()))
+                .filter(other -> trip.getBusId().equals(other.getBusId()))
+                .filter(other -> other.getStartTime() != null && other.getArrivalTime() != null)
+                .anyMatch(other -> trip.getStartTime().isBefore(other.getArrivalTime())
+                        && other.getStartTime().isBefore(trip.getArrivalTime()));
+        if (overlapping) {
+            throw new IllegalArgumentException("Bus " + trip.getBusId() + " is already assigned to an overlapping trip");
         }
         return route;
     }

@@ -9,30 +9,35 @@
 
 <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
 
-<form th:action="${isUpdate} ? @{/trips/{id}(id=${trip.id})} : @{/trips}" th:object="${trip}" method="post">
+<form th:action="${isUpdate} ? @{/trips/{id}(id=${trip.id})} : @{/trips}" th:object="${trip}" method="post" novalidate>
     <div>
         <label for="id">Trip ID:</label><br>
-        <input type="text" id="id" th:field="*{id}" readonly required />
+        <input type="text" id="id" th:field="*{id}" readonly />
+        <div th:if="${#fields.hasErrors('id')}" th:errors="*{id}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="routeId">Route ID:</label><br>
-        <input type="text" id="routeId" th:field="*{routeId}" required />
+        <input type="text" id="routeId" th:field="*{routeId}" />
+        <div th:if="${#fields.hasErrors('routeId')}" th:errors="*{routeId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="busId">Bus ID:</label><br>
-        <input type="text" id="busId" th:field="*{busId}" required />
+        <input type="text" id="busId" th:field="*{busId}" />
+        <div th:if="${#fields.hasErrors('busId')}" th:errors="*{busId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="startTime">Start Time:</label><br>
-        <input type="datetime-local" id="startTime" th:field="*{startTime}" required />
+        <input type="datetime-local" id="startTime" th:field="*{startTime}" />
+        <div th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="arrivalTime">Arrival Time:</label><br>
-        <input type="datetime-local" id="arrivalTime" th:field="*{arrivalTime}" required />
+        <input type="datetime-local" id="arrivalTime" th:field="*{arrivalTime}" />
+        <div th:if="${#fields.hasErrors('arrivalTime')}" th:errors="*{arrivalTime}" style="color: red;"></div>
     </div>
     <br>
     <div>
@@ -43,6 +48,7 @@
                     th:text="${s}">
             </option>
         </select>
+        <div th:if="${#fields.hasErrors('status')}" th:errors="*{status}" style="color: red;"></div>
     </div>
     <br>
     <button type="submit" th:text="${isUpdate} ? 'Update Bus Trip' : 'Save Bus Trip'">Save Bus Trip</button>
