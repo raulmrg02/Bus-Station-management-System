@@ -9,20 +9,23 @@
 
 <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
 
-<form th:action="${isUpdate} ? @{/stations/{id}(id=${station.id})} : @{/stations}" th:object="${station}" method="post">
+<form th:action="${isUpdate} ? @{/stations/{id}(id=${station.id})} : @{/stations}" th:object="${station}" method="post" novalidate>
     <div>
         <label for="id">Station ID:</label><br>
-        <input type="text" id="id" th:field="*{id}" readonly required />
+        <input type="text" id="id" th:field="*{id}" readonly />
+        <div th:if="${#fields.hasErrors('id')}" th:errors="*{id}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="name">Name:</label><br>
-        <input type="text" id="name" th:field="*{name}" required />
+        <input type="text" id="name" th:field="*{name}" />
+        <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="city">City:</label><br>
-        <input type="text" id="city" th:field="*{city}" required />
+        <input type="text" id="city" th:field="*{city}" />
+        <div th:if="${#fields.hasErrors('city')}" th:errors="*{city}" style="color: red;"></div>
     </div>
     <br>
     <button type="submit" th:text="${isUpdate} ? 'Update Bus Station' : 'Save Bus Station'">Save Bus Station</button>

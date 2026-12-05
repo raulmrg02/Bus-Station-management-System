@@ -25,6 +25,7 @@ public class BusStationService {
         if (stationRepository.findById(station.getId()).isPresent()) {
             throw new IllegalArgumentException("Station already exists with ID: " + station.getId());
         }
+        checkNameAndCityUnique(station, null);
         return stationRepository.save(station);
     }
 
@@ -36,11 +37,25 @@ public class BusStationService {
     public BusStation updateStation(String id, BusStation updatedStation) {
         BusStation existingStation = stationRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Station not found: " + id));
+        checkNameAndCityUnique(updatedStation, id);
         updatedStation.setId(id);
         updatedStation.setTrips(existingStation.getTrips());
         BusStation savedStation = stationRepository.save(updatedStation);
         routeService.updateStationReference(savedStation);
         return savedStation;
+    }
+
+    private void checkNameAndCityUnique(BusStation station, String excludedId) {
+        if (station.getName() == null || station.getCity() == null) {
+            return;
+        }
+        boolean duplicate = stationRepository.findAll().stream()
+                .filter(existing -> excludedId == null || !excludedId.equals(existing.getId()))
+                .anyMatch(existing -> station.getName().trim().equalsIgnoreCase(existing.getName() == null ? "" : existing.getName().trim())
+                        && station.getCity().trim().equalsIgnoreCase(existing.getCity() == null ? "" : existing.getCity().trim()));
+        if (duplicate) {
+            throw new IllegalArgumentException("A station named " + station.getName() + " already exists in " + station.getCity());
+        }
     }
 
     public void deleteById(String id) {
