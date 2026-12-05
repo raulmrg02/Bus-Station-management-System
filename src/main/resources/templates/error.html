@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+</head>
+<body>
+<h1 th:text="${status != null ? status + ' - ' + error : 'Error'}">404 - Not Found</h1>
+
+<p style="color: red;"
+   th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : 'Something went wrong. Please try again.'">
+    Something went wrong.
+</p>
+
+<p>
+    <a href="javascript:history.back()">Back</a> |
+    <a th:href="@{/buses}">Buses</a> |
+    <a th:href="@{/stations}">Stations</a> |
+    <a th:href="@{/trips}">Trips</a> |
+    <a th:href="@{/duty-assignments}">Duty assignments</a>
+</p>
+</body>
+</html>
