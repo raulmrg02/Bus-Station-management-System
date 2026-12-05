@@ -6,17 +6,25 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "duty_assignment")
 public class DutyAssignment {
     @Id
     @Column(length = 40)
+    @NotBlank(message = "Assignment ID is required")
+    @Size(max = 40, message = "Assignment ID can have at most 40 characters")
     private String id = IdGenerator.generate("DA");
     @Column(name = "trip_id", length = 40)
+    @NotBlank(message = "Trip ID is required")
     private String tripId;
     @Column(name = "staff_id", length = 40)
+    @NotBlank(message = "Staff ID is required")
     private String staffId;
+    @NotNull(message = "Role is required")
     @Enumerated(EnumType.STRING)
     private DutyRole role;
 

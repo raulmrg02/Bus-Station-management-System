@@ -3,12 +3,15 @@ package com.example.busstationmanagementsystem.controller;
 import com.example.busstationmanagementsystem.model.DutyAssignment;
 import com.example.busstationmanagementsystem.model.DutyRole;
 import com.example.busstationmanagementsystem.service.DutyAssignmentService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping("/duty-assignments")
@@ -45,11 +48,17 @@ public class DutyAssignmentController {
 
     @PostMapping
     public String createAssignment(
-            @ModelAttribute("assignment") DutyAssignment assignment,
+            @Valid @ModelAttribute("assignment") DutyAssignment assignment,
+            BindingResult bindingResult,
             Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("roles", DutyRole.values());
+            model.addAttribute("isUpdate", false);
+            return "duty-assignment/form";
+        }
         try {
             dutyAssignmentService.assignDuty(assignment);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("roles", DutyRole.values());
             model.addAttribute("isUpdate", false);
@@ -60,11 +69,17 @@ public class DutyAssignmentController {
 
     @PostMapping("/{id}")
     public String updateAssignment(@PathVariable("id") String id,
-                                   @ModelAttribute("assignment") DutyAssignment assignment,
+                                   @Valid @ModelAttribute("assignment") DutyAssignment assignment,
+                                   BindingResult bindingResult,
                                    Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("roles", DutyRole.values());
+            model.addAttribute("isUpdate", true);
+            return "duty-assignment/form";
+        }
         try {
             dutyAssignmentService.updateAssignment(id, assignment);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("roles", DutyRole.values());
             model.addAttribute("isUpdate", true);

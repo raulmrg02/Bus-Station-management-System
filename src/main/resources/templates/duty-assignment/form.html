@@ -9,20 +9,23 @@
 
 <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
 
-<form th:action="${isUpdate} ? @{/duty-assignments/{id}(id=${assignment.id})} : @{/duty-assignments}" th:object="${assignment}" method="post">
+<form th:action="${isUpdate} ? @{/duty-assignments/{id}(id=${assignment.id})} : @{/duty-assignments}" th:object="${assignment}" method="post" novalidate>
     <div>
         <label for="id">Assignment ID:</label><br>
-        <input type="text" id="id" th:field="*{id}" readonly required />
+        <input type="text" id="id" th:field="*{id}" readonly />
+        <div th:if="${#fields.hasErrors('id')}" th:errors="*{id}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="tripId">Trip ID:</label><br>
-        <input type="text" id="tripId" th:field="*{tripId}" required />
+        <input type="text" id="tripId" th:field="*{tripId}" />
+        <div th:if="${#fields.hasErrors('tripId')}" th:errors="*{tripId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="staffId">Staff ID:</label><br>
-        <input type="text" id="staffId" th:field="*{staffId}" required />
+        <input type="text" id="staffId" th:field="*{staffId}" />
+        <div th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}" style="color: red;"></div>
     </div>
     <br>
     <div>
@@ -33,6 +36,7 @@
                     th:text="${r}">
             </option>
         </select>
+        <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" style="color: red;"></div>
     </div>
     <br>
     <button type="submit" th:text="${isUpdate} ? 'Update Duty Assignment' : 'Save Duty Assignment'">Save Duty Assignment</button>

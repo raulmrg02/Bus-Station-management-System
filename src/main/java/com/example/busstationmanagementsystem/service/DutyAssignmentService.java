@@ -40,6 +40,7 @@ public class DutyAssignmentService {
         }
         getTrip(assignment.getTripId());
         Staff staff = getStaff(assignment.getStaffId());
+        checkNotDuplicate(assignment, null);
         DutyAssignment saved = assignmentRepository.save(assignment);
         addAssignmentToTrip(saved);
         addAssignmentToStaff(saved, staff);
@@ -56,6 +57,7 @@ public class DutyAssignmentService {
                 .orElseThrow(() -> new NoSuchElementException("Duty assignment not found: " + id));
         getTrip(updatedAssignment.getTripId());
         Staff updatedStaff = getStaff(updatedAssignment.getStaffId());
+        checkNotDuplicate(updatedAssignment, id);
         updatedAssignment.setId(id);
         DutyAssignment saved = assignmentRepository.save(updatedAssignment);
         String oldTripId = existingAssignment.getTripId();
@@ -104,6 +106,17 @@ public class DutyAssignmentService {
         });
 
         assignmentRepository.deleteById(id);
+    }
+
+    private void checkNotDuplicate(DutyAssignment assignment, String excludedId) {
+        boolean duplicate = assignmentRepository.findAll().stream()
+                .filter(existing -> excludedId == null || !excludedId.equals(existing.getId()))
+                .anyMatch(existing -> assignment.getTripId().equals(existing.getTripId())
+                        && assignment.getStaffId().equals(existing.getStaffId()));
+        if (duplicate) {
+            throw new IllegalArgumentException("Staff member " + assignment.getStaffId()
+                    + " is already assigned to trip " + assignment.getTripId());
+        }
     }
 
     private void syncTripReferences(String tripId) {
