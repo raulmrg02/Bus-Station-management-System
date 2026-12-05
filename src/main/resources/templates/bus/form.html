@@ -9,30 +9,35 @@
 
 <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
 
-<form th:action="${isUpdate} ? @{/buses/{id}(id=${bus.id})} : @{/buses}" th:object="${bus}" method="post">
+<form th:action="${isUpdate} ? @{/buses/{id}(id=${bus.id})} : @{/buses}" th:object="${bus}" method="post" novalidate>
     <div>
         <label for="id">Bus ID:</label><br>
-        <input type="text" id="id" th:field="*{id}" readonly required />
+        <input type="text" id="id" th:field="*{id}" readonly />
+        <div th:if="${#fields.hasErrors('id')}" th:errors="*{id}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="registrationNumber">Registration Number:</label><br>
-        <input type="text" id="registrationNumber" th:field="*{registrationNumber}" required />
+        <input type="text" id="registrationNumber" th:field="*{registrationNumber}" />
+        <div th:if="${#fields.hasErrors('registrationNumber')}" th:errors="*{registrationNumber}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="capacity">Capacity:</label><br>
-        <input type="number" id="capacity" th:field="*{capacity}" min="0" required />
+        <input type="number" id="capacity" th:field="*{capacity}" />
+        <div th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="model">Model:</label><br>
-        <input type="text" id="model" th:field="*{model}" required />
+        <input type="text" id="model" th:field="*{model}" />
+        <div th:if="${#fields.hasErrors('model')}" th:errors="*{model}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="manufactureYear">Manufacture Year:</label><br>
-        <input type="number" id="manufactureYear" th:field="*{manufactureYear}" min="0" required />
+        <input type="number" id="manufactureYear" th:field="*{manufactureYear}" />
+        <div th:if="${#fields.hasErrors('manufactureYear')}" th:errors="*{manufactureYear}" style="color: red;"></div>
     </div>
     <br>
     <div>
@@ -43,6 +48,7 @@
                     th:text="${s}">
             </option>
         </select>
+        <div th:if="${#fields.hasErrors('status')}" th:errors="*{status}" style="color: red;"></div>
     </div>
     <br>
     <button type="submit" th:text="${isUpdate} ? 'Update Bus' : 'Save Bus'">Save Bus</button>

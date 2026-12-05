@@ -24,6 +24,7 @@ public class BusService {
         if (busRepository.findById(bus.getId()).isPresent()) {
             throw new IllegalArgumentException("Bus already exists with ID: " + bus.getId());
         }
+        checkRegistrationNumberUnique(bus, null);
         return busRepository.save(bus);
     }
 
@@ -35,8 +36,22 @@ public class BusService {
     public Bus updateBus(String id, Bus updatedBus) {
         busRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Bus not found: " + id));
+        checkRegistrationNumberUnique(updatedBus, id);
         updatedBus.setId(id);
         return busRepository.save(updatedBus);
+    }
+
+    private void checkRegistrationNumberUnique(Bus bus, String excludedId) {
+        if (bus.getRegistrationNumber() == null) {
+            return;
+        }
+        boolean duplicate = busRepository.findAll().stream()
+                .filter(existing -> excludedId == null || !excludedId.equals(existing.getId()))
+                .anyMatch(existing -> bus.getRegistrationNumber().trim()
+                        .equalsIgnoreCase(existing.getRegistrationNumber() == null ? "" : existing.getRegistrationNumber().trim()));
+        if (duplicate) {
+            throw new IllegalArgumentException("A bus with registration number " + bus.getRegistrationNumber() + " already exists");
+        }
     }
 
     public void deleteById(String id) {

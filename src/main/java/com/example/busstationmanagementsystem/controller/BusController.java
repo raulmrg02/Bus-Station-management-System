@@ -3,12 +3,15 @@ package com.example.busstationmanagementsystem.controller;
 import com.example.busstationmanagementsystem.model.Bus;
 import com.example.busstationmanagementsystem.model.BusStatus;
 import com.example.busstationmanagementsystem.service.BusService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping("/buses")
@@ -44,11 +47,17 @@ public class BusController {
 
     @PostMapping
     public String createBus(
-            @ModelAttribute("bus") Bus bus,
+            @Valid @ModelAttribute("bus") Bus bus,
+            BindingResult bindingResult,
             Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("statuses", BusStatus.values());
+            model.addAttribute("isUpdate", false);
+            return "bus/form";
+        }
         try {
             busService.registerBus(bus);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("statuses", BusStatus.values());
             model.addAttribute("isUpdate", false);
@@ -59,11 +68,17 @@ public class BusController {
 
     @PostMapping("/{id}")
     public String updateBus(@PathVariable("id") String id,
-                            @ModelAttribute("bus") Bus bus,
+                            @Valid @ModelAttribute("bus") Bus bus,
+                            BindingResult bindingResult,
                             Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("statuses", BusStatus.values());
+            model.addAttribute("isUpdate", true);
+            return "bus/form";
+        }
         try {
             busService.updateBus(id, bus);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("statuses", BusStatus.values());
             model.addAttribute("isUpdate", true);
