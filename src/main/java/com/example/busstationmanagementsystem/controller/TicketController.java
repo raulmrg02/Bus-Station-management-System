@@ -3,12 +3,15 @@ package com.example.busstationmanagementsystem.controller;
 import com.example.busstationmanagementsystem.model.Ticket;
 import com.example.busstationmanagementsystem.service.BusTripService;
 import com.example.busstationmanagementsystem.service.TicketService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping("/tickets")
@@ -31,73 +34,71 @@ public class TicketController {
 
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        model.addAttribute("trips", busTripService.getAllTrips());
-        model.addAttribute("passengers", ticketService.getAllPassengers());
         model.addAttribute("ticket", new Ticket());
-        model.addAttribute("isUpdate", false);
+        addFormData(model, false);
         return "ticket/form";
     }
 
     @GetMapping("/{id}/edit")
     public String showUpdateForm(@PathVariable String id, Model model) {
-        Ticket ticket = ticketService.getAllTickets().stream()
-                .filter(item -> item.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new java.util.NoSuchElementException("Ticket not found: " + id));
-        model.addAttribute("ticket", ticket);
-        model.addAttribute("trips", busTripService.getAllTrips());
-        model.addAttribute("passengers", ticketService.getAllPassengers());
-        model.addAttribute("isUpdate", true);
+        model.addAttribute("ticket", findTicket(id));
+        addFormData(model, true);
         return "ticket/form";
     }
 
     @PostMapping
-    public String bookTicket(@RequestParam String id,
-                             @RequestParam String tripId,
-                             @RequestParam String passengerId,
-                             @RequestParam String seatNumber,
-                             @RequestParam double price,
+    public String bookTicket(@Valid @ModelAttribute("ticket") Ticket ticket,
+                             BindingResult bindingResult,
                              Model model) {
-        return saveTicket(null, id, tripId, passengerId, seatNumber, price, model);
-    }
-
-    @PostMapping("/{id}")
-    public String updateTicket(@PathVariable("id") String pathId,
-                               @RequestParam String id,
-                               @RequestParam String tripId,
-                               @RequestParam String passengerId,
-                               @RequestParam String seatNumber,
-                               @RequestParam double price,
-                               Model model) {
-        return saveTicket(pathId, id, tripId, passengerId, seatNumber, price, model);
-    }
-
-    private String saveTicket(String pathId, String id, String tripId, String passengerId,
-                              String seatNumber, double price, Model model) {
-        Ticket ticket = new Ticket(id, tripId, passengerId, seatNumber, price);
+        if (bindingResult.hasErrors()) {
+            addFormData(model, false);
+            return "ticket/form";
+        }
         try {
-            if (pathId == null) {
-                ticketService.bookTicket(ticket);
-            } else {
-                ticketService.updateTicket(pathId, ticket);
-            }
-        } catch (IllegalArgumentException | IllegalStateException | java.util.NoSuchElementException exception) {
+            ticketService.bookTicket(ticket);
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
-            model.addAttribute("ticket", ticket);
-            model.addAttribute("trips", busTripService.getAllTrips());
-            model.addAttribute("passengers", ticketService.getAllPassengers());
-            model.addAttribute("isUpdate", pathId != null);
+            addFormData(model, false);
             return "ticket/form";
         }
         return "redirect:/tickets";
     }
 
-    @GetMapping("/{id}")
-    public String showTicketDetails(@PathVariable String id, Model model) {
-        Ticket ticket = ticketService.getAllTickets().stream()
+    @PostMapping("/{id}")
+    public String updateTicket(@PathVariable("id") String id,
+                               @Valid @ModelAttribute("ticket") Ticket ticket,
+                               BindingResult bindingResult,
+                               Model model) {
+        if (bindingResult.hasErrors()) {
+            addFormData(model, true);
+            return "ticket/form";
+        }
+        try {
+            ticketService.updateTicket(id, ticket);
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
+            model.addAttribute("errorMessage", exception.getMessage());
+            addFormData(model, true);
+            return "ticket/form";
+        }
+        return "redirect:/tickets";
+    }
+
+    private void addFormData(Model model, boolean isUpdate) {
+        model.addAttribute("trips", busTripService.getAllTrips());
+        model.addAttribute("passengers", ticketService.getAllPassengers());
+        model.addAttribute("isUpdate", isUpdate);
+    }
+
+    private Ticket findTicket(String id) {
+        return ticketService.getAllTickets().stream()
                 .filter(item -> item.getId().equals(id))
                 .findFirst()
-                .orElseThrow(() -> new java.util.NoSuchElementException("Ticket not found: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Ticket not found: " + id));
+    }
+
+    @GetMapping("/{id}")
+    public String showTicketDetails(@PathVariable String id, Model model) {
+        Ticket ticket = findTicket(id);
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("ID", ticket.getId());
         fields.put("Trip ID", ticket.getTripId());
