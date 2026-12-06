@@ -3,12 +3,15 @@ package com.example.busstationmanagementsystem.controller;
 import com.example.busstationmanagementsystem.model.Passenger;
 import com.example.busstationmanagementsystem.model.Ticket;
 import com.example.busstationmanagementsystem.service.PassengerService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping("/passengers")
@@ -42,11 +45,16 @@ public class PassengerController {
     }
 
     @PostMapping
-    public String createPassenger(@ModelAttribute("passenger") Passenger passenger,
+    public String createPassenger(@Valid @ModelAttribute("passenger") Passenger passenger,
+                                  BindingResult bindingResult,
                                   Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isUpdate", false);
+            return "passenger/form";
+        }
         try {
             passengerService.createPassenger(passenger);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("isUpdate", false);
             return "passenger/form";
@@ -56,11 +64,16 @@ public class PassengerController {
 
     @PostMapping("/{id}")
     public String updatePassenger(@PathVariable("id") String id,
-                                  @ModelAttribute("passenger") Passenger passenger,
+                                  @Valid @ModelAttribute("passenger") Passenger passenger,
+                                  BindingResult bindingResult,
                                   Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isUpdate", true);
+            return "passenger/form";
+        }
         try {
             passengerService.updatePassenger(id, passenger);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("isUpdate", true);
             return "passenger/form";

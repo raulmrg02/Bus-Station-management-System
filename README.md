@@ -24,6 +24,17 @@ To start with the ten in-memory sample records:
 To use persistent file storage, run `./mvnw spring-boot:run` or explicitly select `file` with
 `-Dspring-boot.run.profiles=file`.
 
+The `mysql` profile connects to the MySQL database configured in `application-mysql.properties`. On its first
+startup, it creates ten example records for each entity and links the related stations, routes, trips, staff,
+passengers, duty assignments, and tickets. A database-side initialization marker prevents the examples from being
+recreated on later startups, so edits and deletions remain in effect.
+
+Start the application with the MySQL profile using:
+
+```shell
+./mvnw spring-boot:run -Dspring-boot.run.profiles=mysql
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=mysql"``
+
 ## Architecture Decisions
 
 ### 1. Granular Controller & Domain Service Design

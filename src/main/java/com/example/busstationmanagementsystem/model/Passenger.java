@@ -8,15 +8,26 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "passenger")
 public class Passenger {
     @Id
     @Column(length = 40)
+    @NotBlank(message = "Passenger ID is required")
+    @Size(max = 40, message = "Passenger ID can have at most 40 characters")
     private String id = IdGenerator.generate("P");
+    @NotBlank(message = "Name is required")
+    @Size(min = 2, max = 100, message = "Name must have between 2 and 100 characters")
     private String name;
+    @NotBlank(message = "Currency is required")
+    @Size(min = 3, max = 3, message = "Currency must be a 3-character code")
     private String currency;
+    @Email(message = "Email must be a valid email address")
+    @Size(max = 254, message = "Email can have at most 254 characters")
     private String email; // erweiterung
     @OneToMany
     @JoinColumn(name = "passenger_id", referencedColumnName = "id", insertable = false, updatable = false)
