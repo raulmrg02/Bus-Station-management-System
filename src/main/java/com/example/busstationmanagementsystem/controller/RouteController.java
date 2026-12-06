@@ -1,13 +1,15 @@
 package com.example.busstationmanagementsystem.controller;
 
+import com.example.busstationmanagementsystem.dto.RouteForm;
 import com.example.busstationmanagementsystem.model.Route;
 import com.example.busstationmanagementsystem.service.BusStationService;
 import com.example.busstationmanagementsystem.service.RouteService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -32,7 +34,7 @@ public class RouteController {
 
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        model.addAttribute("route", new Route());
+        model.addAttribute("routeForm", new RouteForm());
         model.addAttribute("stations", stationService.getAllStations());
         model.addAttribute("isUpdate", false);
         return "route/form";
@@ -41,29 +43,25 @@ public class RouteController {
     @GetMapping("/{id}/edit")
     public String showUpdateForm(@PathVariable String id, Model model) {
         Route route = routeService.getRouteById(id);
-        model.addAttribute("route", route);
+        model.addAttribute("routeForm", new RouteForm(route));
         model.addAttribute("stations", stationService.getAllStations());
         model.addAttribute("isUpdate", true);
         return "route/form";
     }
 
     @PostMapping
-    public String createRoute(@RequestParam String id,
-                              @RequestParam String originId,
-                              @RequestParam String destinationId,
-                              @RequestParam BigDecimal distance,
+    public String createRoute(@Valid @ModelAttribute("routeForm") RouteForm routeForm,
+                              BindingResult bindingResult,
                               Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("stations", stationService.getAllStations());
+            model.addAttribute("isUpdate", false);
+            return "route/form";
+        }
         try {
-            Route route = new Route(
-                    id,
-                    stationService.getStationById(originId),
-                    stationService.getStationById(destinationId),
-                    distance
-            );
-            routeService.createRoute(route);
-        } catch (IllegalArgumentException | NoSuchElementException exception) {
+            routeService.createRoute(toRoute(routeForm));
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
-            model.addAttribute("route", new Route());
             model.addAttribute("stations", stationService.getAllStations());
             model.addAttribute("isUpdate", false);
             return "route/form";
@@ -73,29 +71,18 @@ public class RouteController {
 
     @PostMapping("/{id}")
     public String updateRoute(@PathVariable String id,
-                              @RequestParam String originId,
-                              @RequestParam String destinationId,
-                              @RequestParam BigDecimal distance,
+                              @Valid @ModelAttribute("routeForm") RouteForm routeForm,
+                              BindingResult bindingResult,
                               Model model) {
-       try {
-           routeService.updateRoute(id, new Route(
-                   id,
-                   stationService.getStationById(originId),
-                   stationService.getStationById(destinationId),
-                   distance
-           ));
-        } catch (IllegalArgumentException | NoSuchElementException exception) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("stations", stationService.getAllStations());
+            model.addAttribute("isUpdate", true);
+            return "route/form";
+        }
+        try {
+            routeService.updateRoute(id, toRoute(routeForm));
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
-            model.addAttribute("route", new Route(
-                    id,
-                    stationService.getAllStations().stream()
-                            .filter(station -> station.getId().equals(originId))
-                            .findFirst().orElse(null),
-                    stationService.getAllStations().stream()
-                            .filter(station -> station.getId().equals(destinationId))
-                            .findFirst().orElse(null),
-                    distance
-            ));
             model.addAttribute("stations", stationService.getAllStations());
             model.addAttribute("isUpdate", true);
             return "route/form";
@@ -103,6 +90,14 @@ public class RouteController {
         return "redirect:/routes";
     }
 
+    private Route toRoute(RouteForm routeForm) {
+        return new Route(
+                routeForm.getId(),
+                stationService.getStationById(routeForm.getOriginId()),
+                stationService.getStationById(routeForm.getDestinationId()),
+                routeForm.getDistance()
+        );
+    }
 
     @GetMapping("/{id}")
     public String showRouteDetails(@PathVariable String id, Model model) {

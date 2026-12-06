@@ -11,19 +11,29 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "bus_route")
 public class Route {
     @Id
     @Column(length = 40)
+    @NotBlank(message = "Route ID is required")
+    @Size(max = 40, message = "Route ID can have at most 40 characters")
     private String id = IdGenerator.generate("RT");
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "origin_station_id")
+    @NotNull(message = "Origin station is required")
     private BusStation origin;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "destination_station_id")
+    @NotNull(message = "Destination station is required")
     private BusStation destination;
+    @NotNull(message = "Distance is required")
+    @DecimalMin(value = "0.0", inclusive = false, message = "Distance must be greater than 0")
     private BigDecimal distance;
     @OneToMany
     @JoinColumn(name = "route_id", referencedColumnName = "id", insertable = false, updatable = false)

@@ -42,13 +42,27 @@ public class RouteRepository extends InMemoryRepository<Route, String> {
         @Override
         @Transactional(readOnly = true)
         public Optional<Route> findById(String id) {
-            return Optional.ofNullable(entityManager.find(Route.class, id));
+            return entityManager.createQuery(
+                            "select distinct r from Route r " +
+                                    "left join fetch r.origin " +
+                                    "left join fetch r.destination " +
+                                    "left join fetch r.trips " +
+                                    "where r.id = :id",
+                            Route.class)
+                    .setParameter("id", id)
+                    .getResultStream()
+                    .findFirst();
         }
 
         @Override
         @Transactional(readOnly = true)
         public List<Route> findAll() {
-            return entityManager.createQuery("select e from Route e", Route.class).getResultList();
+            return entityManager.createQuery(
+                    "select distinct r from Route r " +
+                            "left join fetch r.origin " +
+                            "left join fetch r.destination " +
+                            "left join fetch r.trips",
+                    Route.class).getResultList();
         }
 
         @Override

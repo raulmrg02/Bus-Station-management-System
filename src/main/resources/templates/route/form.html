@@ -9,41 +9,43 @@
 
 <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
 
-<form th:action="${isUpdate} ? @{/routes/{id}(id=${route.id})} : @{/routes}" method="post">
+<form th:action="${isUpdate} ? @{/routes/{id}(id=${routeForm.id})} : @{/routes}" th:object="${routeForm}" method="post" novalidate>
     <div>
         <label for="id">Route ID:</label><br>
-        <input type="text" id="id" name="id" th:value="${route.id}" th:readonly="${isUpdate}" required />
+        <input type="text" id="id" th:field="*{id}" th:readonly="${isUpdate}" />
+        <div th:if="${#fields.hasErrors('id')}" th:errors="*{id}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="originId">Origin:</label><br>
-        <select id="originId" name="originId" required>
+        <select id="originId" th:field="*{originId}">
             <option value="">Select origin station</option>
             <option th:each="station : ${stations}"
                     th:value="${station.id}"
-                    th:selected="${route.origin != null and route.origin.id == station.id}"
                     th:text="${station.name + ' (' + station.city + ')'}">
                 Central Station (City)
             </option>
         </select>
+        <div th:if="${#fields.hasErrors('originId')}" th:errors="*{originId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="destinationId">Destination:</label><br>
-        <select id="destinationId" name="destinationId" required>
+        <select id="destinationId" th:field="*{destinationId}">
             <option value="">Select destination station</option>
             <option th:each="station : ${stations}"
                     th:value="${station.id}"
-                    th:selected="${route.destination != null and route.destination.id == station.id}"
                     th:text="${station.name + ' (' + station.city + ')'}">
                 Airport (City)
             </option>
         </select>
+        <div th:if="${#fields.hasErrors('destinationId')}" th:errors="*{destinationId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="distance">Distance:</label><br>
-        <input type="number" id="distance" name="distance" th:value="${route.distance}" min="0" step="0.01" required />
+        <input type="number" id="distance" th:field="*{distance}" min="0" step="0.01" />
+        <div th:if="${#fields.hasErrors('distance')}" th:errors="*{distance}" style="color: red;"></div>
     </div>
     <br>
     <button type="submit" th:text="${isUpdate} ? 'Update Route' : 'Save Route'">Save Route</button>
