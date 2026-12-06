@@ -1,23 +1,31 @@
 package com.example.busstationmanagementsystem.controller;
 
+import com.example.busstationmanagementsystem.dto.StaffForm;
 import com.example.busstationmanagementsystem.model.Driver;
 import com.example.busstationmanagementsystem.model.Staff;
 import com.example.busstationmanagementsystem.model.TripManager;
 import com.example.busstationmanagementsystem.service.StaffService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping("/staff")
 public class StaffController {
     private final StaffService staffService;
+    private final Validator validator;
 
-    public StaffController(StaffService staffService) {
+    public StaffController(StaffService staffService, Validator validator) {
         this.staffService = staffService;
+        this.validator = validator;
     }
 
     @GetMapping
@@ -28,92 +36,95 @@ public class StaffController {
 
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        model.addAttribute("staff", null);
+        model.addAttribute("staffForm", new StaffForm());
         model.addAttribute("isUpdate", false);
-        model.addAttribute("staffType", "DRIVER");
-        model.addAttribute("yearsOfExperience", 0);
-        model.addAttribute("employeeCode", "");
         return "staff/form";
     }
 
     @GetMapping("/{id}/edit")
     public String showUpdateForm(@PathVariable("id") String id, Model model) {
-        Staff staff = staffService.getStaffById(id);
-        model.addAttribute("staff", staff);
+        model.addAttribute("staffForm", new StaffForm(staffService.getStaffById(id)));
         model.addAttribute("isUpdate", true);
-        model.addAttribute("staffType", staff instanceof Driver ? "DRIVER" : "MANAGER");
-        model.addAttribute("yearsOfExperience", staff instanceof Driver
-                ? ((Driver) staff).getYearsOfExperience() : 0);
-        model.addAttribute("employeeCode", staff instanceof TripManager
-                ? ((TripManager) staff).getEmployeeCode() : "");
         return "staff/form";
     }
 
     @PostMapping
-    public String createStaff(@RequestParam("id") String id,
-                              @RequestParam("name") String name,
-                              @RequestParam("staffType") String staffType,
-    @RequestParam(value = "yearsOfExperience", defaultValue = "0") int yearsOfExperience,
-                              @RequestParam(value = "employeeCode", required = false) String employeeCode,
+    public String createStaff(@ModelAttribute("staffForm") StaffForm staffForm,
+                              BindingResult bindingResult,
                               Model model) {
-        return saveStaff(null, id, name, staffType, yearsOfExperience, employeeCode, model);
+        return saveStaff(null, staffForm, bindingResult, model);
     }
 
     @PostMapping("/{id}")
     public String updateStaff(@PathVariable("id") String pathId,
-                              @RequestParam("id") String id,
-                              @RequestParam("name") String name,
-                              @RequestParam("staffType") String staffType,
-                              @RequestParam(value = "yearsOfExperience", defaultValue = "0") int yearsOfExperience,
-                              @RequestParam(value = "employeeCode", required = false) String employeeCode,
+                              @ModelAttribute("staffForm") StaffForm staffForm,
+                              BindingResult bindingResult,
                               Model model) {
-        return saveStaff(pathId, id, name, staffType, yearsOfExperience, employeeCode, model);
+        return saveStaff(pathId, staffForm, bindingResult, model);
     }
 
-    private String saveStaff(String pathId, String id, String name, String staffType,
-                             int yearsOfExperience, String employeeCode,
-                             Model model) {
-
-        Staff staff;
-        if ("DRIVER".equalsIgnoreCase(staffType)) {
-            Driver driver = new Driver();
-            driver.setId(id);
-            driver.setName(name);
-            driver.setYearsOfExperience(yearsOfExperience);
-            staff = driver;
-        } else if ("MANAGER".equalsIgnoreCase(staffType)) {
-            TripManager manager = new TripManager();
-            manager.setId(id);
-            manager.setName(name);
-            manager.setEmployeeCode(employeeCode != null ? employeeCode : "");
-            staff = manager;
-        } else {
-            model.addAttribute("errorMessage", "Select a valid staff type");
-            model.addAttribute("staff", null);
-            model.addAttribute("isUpdate", pathId != null);
-            model.addAttribute("staffType", staffType);
-            model.addAttribute("yearsOfExperience", yearsOfExperience);
-            model.addAttribute("employeeCode", employeeCode != null ? employeeCode : "");
+    private String saveStaff(String pathId, StaffForm form, BindingResult bindingResult, Model model) {
+        boolean isUpdate = pathId != null;
+        Staff staff = toStaff(form, bindingResult);
+        if (staff != null) {
+            validate(staff, bindingResult);
+        }
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isUpdate", isUpdate);
             return "staff/form";
         }
-
-        model.addAttribute("staff", staff);
-        model.addAttribute("isUpdate", pathId != null);
-        model.addAttribute("staffType", staffType.toUpperCase());
-        model.addAttribute("yearsOfExperience", yearsOfExperience);
-        model.addAttribute("employeeCode", employeeCode != null ? employeeCode : "");
         try {
-            if (pathId == null) {
-                staffService.registerStaff(staff);
-            } else {
+            if (isUpdate) {
                 staffService.updateStaff(pathId, staff);
+            } else {
+                staffService.registerStaff(staff);
             }
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
+            model.addAttribute("isUpdate", isUpdate);
             return "staff/form";
         }
-
         return "redirect:/staff";
+    }
+
+    /**
+     * Builds the Driver or TripManager the form describes. Only the fields of the selected type are
+     * used, so a manager is never rejected because of the (hidden) years of experience, and the other
+     * way round. Returns null when the staff type itself is invalid.
+     */
+    private Staff toStaff(StaffForm form, BindingResult bindingResult) {
+        String type = form.getStaffType();
+        if (StaffForm.DRIVER.equalsIgnoreCase(type)) {
+            Driver driver = new Driver();
+            driver.setId(form.getId());
+            driver.setName(form.getName());
+            if (form.getYearsOfExperience() != null) {
+                driver.setYearsOfExperience(form.getYearsOfExperience());
+            } else if (!bindingResult.hasFieldErrors("yearsOfExperience")) {
+                bindingResult.rejectValue("yearsOfExperience", "required", "Years of experience is required");
+            }
+            return driver;
+        }
+        if (StaffForm.MANAGER.equalsIgnoreCase(type)) {
+            TripManager manager = new TripManager();
+            manager.setId(form.getId());
+            manager.setName(form.getName());
+            manager.setEmployeeCode(form.getEmployeeCode());
+            return manager;
+        }
+        bindingResult.rejectValue("staffType", "invalid", "Select a valid staff type");
+        return null;
+    }
+
+    /** Runs the bean validation annotations of the model and shows each violation on its form field. */
+    private void validate(Staff staff, BindingResult bindingResult) {
+        validator.validate(staff).stream()
+                .sorted(Comparator.comparing((ConstraintViolation<Staff> v) -> v.getPropertyPath().toString())
+                        .thenComparing(ConstraintViolation::getMessage))
+                .forEach(v -> bindingResult.rejectValue(
+                        v.getPropertyPath().toString(),
+                        v.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName(),
+                        v.getMessage()));
     }
 
     @GetMapping("/{id}")

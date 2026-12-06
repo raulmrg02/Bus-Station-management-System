@@ -4,6 +4,8 @@ import com.example.busstationmanagementsystem.controller.BusController;
 import com.example.busstationmanagementsystem.controller.BusStationController;
 import com.example.busstationmanagementsystem.controller.BusTripController;
 import com.example.busstationmanagementsystem.controller.DutyAssignmentController;
+import com.example.busstationmanagementsystem.controller.StaffController;
+import com.example.busstationmanagementsystem.controller.TicketController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -17,7 +19,7 @@ import java.util.NoSuchElementException;
 
 /**
  * Shows templates/error.html instead of the Whitelabel page or a stack trace for everything the
- * controllers of buses, bus stations, bus trips and duty assignments do not handle themselves
+ * controllers of buses, bus stations, bus trips, duty assignments, staff and tickets do not handle themselves
  * (for example opening or deleting a record that does not exist).
  * Validation and business-rule errors on forms are not handled here: they are shown on the form itself.
  */
@@ -25,7 +27,9 @@ import java.util.NoSuchElementException;
         BusController.class,
         BusStationController.class,
         BusTripController.class,
-        DutyAssignmentController.class
+        DutyAssignmentController.class,
+        StaffController.class,
+        TicketController.class
 })
 public class ErrorPageExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ErrorPageExceptionHandler.class);

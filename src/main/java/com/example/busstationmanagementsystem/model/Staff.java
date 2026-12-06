@@ -11,6 +11,8 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "staff")
@@ -19,7 +21,11 @@ import jakarta.persistence.Table;
 public abstract class Staff {
     @Id
     @Column(length = 40)
+    @NotBlank(message = "Staff ID is required")
+    @Size(max = 40, message = "Staff ID can have at most 40 characters")
     private String id = IdGenerator.generate("SF");
+    @NotBlank(message = "Name is required")
+    @Size(min = 2, max = 100, message = "Name must have between 2 and 100 characters")
     private String name;
 
     @OneToMany
