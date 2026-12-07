@@ -7,8 +7,6 @@
 <body>
 <h1 th:text="${isUpdate} ? 'Update Bus Trip' : 'Schedule a New Bus Trip'">Schedule a New Bus Trip</h1>
 
-<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
-
 <form th:action="${isUpdate} ? @{/trips/{id}(id=${trip.id})} : @{/trips}" th:object="${trip}" method="post" novalidate>
     <div>
         <label for="id">Trip ID:</label><br>

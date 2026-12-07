@@ -7,8 +7,6 @@
 <body>
 <h1 th:text="${isUpdate} ? 'Update Duty Assignment' : 'Add a New Duty Assignment'">Add a New Duty Assignment</h1>
 
-<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
-
 <form th:action="${isUpdate} ? @{/duty-assignments/{id}(id=${assignment.id})} : @{/duty-assignments}" th:object="${assignment}" method="post" novalidate>
     <div>
         <label for="id">Assignment ID:</label><br>
