@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -151,7 +152,11 @@ public class StaffRepository extends InMemoryRepository<Staff, String> {
         @Override
         @Transactional(readOnly = true)
         public Optional<Staff> findById(String id) {
-            return Optional.ofNullable(entityManager.find(Staff.class, id));
+            Staff staff = entityManager.find(Staff.class, id);
+            if (staff != null) {
+                Hibernate.initialize(staff.getAssignments());
+            }
+            return Optional.ofNullable(staff);
         }
 
         @Override
