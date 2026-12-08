@@ -7,9 +7,14 @@
 <body>
 <h1 th:text="${status != null ? status + ' - ' + error : 'Error'}">404 - Not Found</h1>
 
-<p style="color: red;"
-   th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : 'Something went wrong. Please try again.'">
+<h2>What went wrong?</h2>
+<p style="color: red;" th:text="${message != null and !#strings.isEmpty(message)} ? ${message} : 'Something went wrong. Please try again.'">
     Something went wrong.
+</p>
+
+<h2>What this means</h2>
+<p th:text="${meaning != null and !#strings.isEmpty(meaning)} ? ${meaning} : 'The request could not be completed.'">
+    The request could not be completed.
 </p>
 
 <p>
