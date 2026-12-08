@@ -162,7 +162,9 @@ public class StaffRepository extends InMemoryRepository<Staff, String> {
         @Override
         @Transactional(readOnly = true)
         public List<Staff> findAll() {
-            return entityManager.createQuery("select e from Staff e", Staff.class).getResultList();
+            return entityManager.createQuery(
+                    "select distinct s from Staff s left join fetch s.assignments",
+                    Staff.class).getResultList();
         }
 
         @Override
