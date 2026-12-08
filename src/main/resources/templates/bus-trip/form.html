@@ -28,13 +28,13 @@
     <br>
     <div>
         <label for="startTime">Start Time:</label><br>
-        <input type="datetime-local" id="startTime" th:field="*{startTime}" />
+        <input type="datetime-local" id="startTime" th:field="*{startTime}" step="1" />
         <div th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="arrivalTime">Arrival Time:</label><br>
-        <input type="datetime-local" id="arrivalTime" th:field="*{arrivalTime}" />
+        <input type="datetime-local" id="arrivalTime" th:field="*{arrivalTime}" step="1" />
         <div th:if="${#fields.hasErrors('arrivalTime')}" th:errors="*{arrivalTime}" style="color: red;"></div>
     </div>
     <br>
