@@ -12,7 +12,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
@@ -40,7 +39,6 @@ public class DutyAssignment {
             foreignKey = @ForeignKey(name = "fk_duty_assignment_staff",
                     foreignKeyDefinition = "FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE RESTRICT"))
     private Staff staff;
-    @NotNull(message = "Role is required")
     @Enumerated(EnumType.STRING)
     private DutyRole role;
 

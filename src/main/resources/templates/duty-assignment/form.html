@@ -29,6 +29,7 @@
     <div>
         <label for="role">Role:</label><br>
         <select id="role" th:field="*{role}">
+            <option value="">No driver role (Trip Manager)</option>
             <option th:each="r : ${roles}"
                     th:value="${r}"
                     th:text="${r}">

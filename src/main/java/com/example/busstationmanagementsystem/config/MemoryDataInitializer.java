@@ -90,9 +90,12 @@ public class MemoryDataInitializer implements ApplicationRunner {
 
         for (int i = 0; i < SAMPLE_COUNT; i++) {
             String suffix = String.format("%02d", i + 1);
+            Staff staff = staffMembers.get(i);
             dutyAssignmentService.assignDuty(new DutyAssignment("MEM-DUTY-" + suffix,
-                    trips.get(i).getId(), staffMembers.get(i).getId(),
-                    i % 2 == 0 ? DutyRole.PRIMARY_DRIVER : DutyRole.RESERVE_DRIVER));
+                    trips.get(i).getId(), staff.getId(),
+                    staff instanceof Driver
+                            ? i % 2 == 0 ? DutyRole.PRIMARY_DRIVER : DutyRole.RESERVE_DRIVER
+                            : null));
 
             ticketService.bookTicket(new Ticket("MEM-TICKET-" + suffix, trips.get(i).getId(),
                     passengers.get(i).getId(), suffix + "A", 25.0 + i * 5));

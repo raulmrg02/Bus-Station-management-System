@@ -3,8 +3,11 @@ package com.example.busstationmanagementsystem.service;
 import com.example.busstationmanagementsystem.model.DutyAssignment;
 import com.example.busstationmanagementsystem.model.BusStation;
 import com.example.busstationmanagementsystem.model.BusTrip;
+import com.example.busstationmanagementsystem.model.Driver;
 import com.example.busstationmanagementsystem.model.Route;
 import com.example.busstationmanagementsystem.model.Staff;
+import com.example.busstationmanagementsystem.model.TripManager;
+import com.example.busstationmanagementsystem.model.TripStatus;
 import com.example.busstationmanagementsystem.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
@@ -38,9 +41,11 @@ public class DutyAssignmentService {
         if (assignmentRepository.findById(assignment.getId()).isPresent()) {
             throw new IllegalArgumentException("Duty assignment already exists with ID: " + assignment.getId());
         }
-        getTrip(assignment.getTripId());
+        BusTrip trip = getTrip(assignment.getTripId());
         Staff staff = getStaff(assignment.getStaffId());
+        validateRole(assignment, staff);
         checkNotDuplicate(assignment, null);
+        checkNoStaffOverlap(assignment, trip, null);
         DutyAssignment saved = assignmentRepository.save(assignment);
         addAssignmentToTrip(saved);
         addAssignmentToStaff(saved, staff);
@@ -55,9 +60,11 @@ public class DutyAssignmentService {
     public DutyAssignment updateAssignment(String id, DutyAssignment updatedAssignment) {
         DutyAssignment existingAssignment = assignmentRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Duty assignment not found: " + id));
-        getTrip(updatedAssignment.getTripId());
+        BusTrip updatedTrip = getTrip(updatedAssignment.getTripId());
         Staff updatedStaff = getStaff(updatedAssignment.getStaffId());
+        validateRole(updatedAssignment, updatedStaff);
         checkNotDuplicate(updatedAssignment, id);
+        checkNoStaffOverlap(updatedAssignment, updatedTrip, id);
         updatedAssignment.setId(id);
         DutyAssignment saved = assignmentRepository.save(updatedAssignment);
         String oldTripId = existingAssignment.getTripId();
@@ -116,6 +123,44 @@ public class DutyAssignmentService {
         if (duplicate) {
             throw new IllegalArgumentException("Staff member " + assignment.getStaffId()
                     + " is already assigned to trip " + assignment.getTripId());
+        }
+    }
+
+    private void validateRole(DutyAssignment assignment, Staff staff) {
+        if (staff instanceof Driver && assignment.getRole() == null) {
+            throw new IllegalArgumentException("A Driver must have the Primary Driver or Reserve Driver role");
+        }
+        if (staff instanceof TripManager && assignment.getRole() != null) {
+            throw new IllegalArgumentException("A Trip Manager cannot have a driver role");
+        }
+        if (!(staff instanceof Driver) && !(staff instanceof TripManager)) {
+            throw new IllegalArgumentException("Unsupported staff type for duty assignment");
+        }
+    }
+
+    private void checkNoStaffOverlap(DutyAssignment assignment, BusTrip assignedTrip, String excludedId) {
+        if (assignedTrip.getStatus() == TripStatus.COMPLETED
+                || assignedTrip.getStartTime() == null || assignedTrip.getArrivalTime() == null) {
+            return;
+        }
+        List<BusTrip> trips = busTripRepository.findAll();
+        boolean overlapping = assignmentRepository.findAll().stream()
+                .filter(existing -> assignment.getStaffId().equals(existing.getStaffId()))
+                .filter(existing -> excludedId == null || !excludedId.equals(existing.getId()))
+                .filter(existing -> !assignment.getTripId().equals(existing.getTripId()))
+                .map(existing -> trips.stream()
+                        .filter(trip -> existing.getTripId().equals(trip.getId()))
+                        .findFirst()
+                        .orElse(null))
+                .filter(existingTrip -> existingTrip != null
+                        && existingTrip.getStatus() != TripStatus.COMPLETED
+                        && existingTrip.getStartTime() != null
+                        && existingTrip.getArrivalTime() != null)
+                .anyMatch(existingTrip -> existingTrip.getStartTime().isBefore(assignedTrip.getArrivalTime())
+                        && existingTrip.getArrivalTime().isAfter(assignedTrip.getStartTime()));
+        if (overlapping) {
+            throw new IllegalArgumentException("Staff member " + assignment.getStaffId()
+                    + " is already assigned to an overlapping trip");
         }
     }
 

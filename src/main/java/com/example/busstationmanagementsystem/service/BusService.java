@@ -1,6 +1,8 @@
 package com.example.busstationmanagementsystem.service;
 
 import com.example.busstationmanagementsystem.model.Bus;
+import com.example.busstationmanagementsystem.model.BusStatus;
+import com.example.busstationmanagementsystem.model.TripStatus;
 import com.example.busstationmanagementsystem.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +38,12 @@ public class BusService {
     public Bus updateBus(String id, Bus updatedBus) {
         busRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Bus not found: " + id));
+        if (updatedBus.getStatus() == BusStatus.DOWN
+                && busTripService.getAllTrips().stream()
+                .anyMatch(trip -> id.equals(trip.getBusId()) && trip.getStatus() == TripStatus.PLANNED)) {
+            throw new IllegalStateException("Cannot mark bus " + id
+                    + " as Down while planned trips are assigned; reassign those trips first");
+        }
         checkRegistrationNumberUnique(updatedBus, id);
         updatedBus.setId(id);
         return busRepository.save(updatedBus);

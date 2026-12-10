@@ -103,6 +103,8 @@ public class DutyAssignmentController {
             }
         } else if (normalizedMessage.contains("already assigned")) {
             field = "staffId";
+        } else if (normalizedMessage.contains("role")) {
+            field = "role";
         } else if (normalizedMessage.contains("trip")) {
             field = "tripId";
         } else if (normalizedMessage.contains("staff")) {

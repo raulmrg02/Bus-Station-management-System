@@ -136,6 +136,13 @@ public class BusTripService {
                         && assignment.getRole() == DutyRole.PRIMARY_DRIVER)) {
             throw new IllegalStateException("Cannot activate a trip without a Primary Driver assignment");
         }
+        if (currentStatus == TripStatus.PLANNED && newStatus == TripStatus.ACTIVE) {
+            Bus bus = busRepository.findById(trip.getBusId())
+                    .orElseThrow(() -> new NoSuchElementException("Assigned bus does not exist: " + trip.getBusId()));
+            if (bus.getStatus() != BusStatus.ACTIVE) {
+                throw new IllegalStateException("Cannot activate a trip with a non-active bus");
+            }
+        }
     }
 
     private Route validateTrip(BusTrip trip, String excludedId) {
