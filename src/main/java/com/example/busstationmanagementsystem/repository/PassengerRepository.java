@@ -3,6 +3,7 @@ package com.example.busstationmanagementsystem.repository;
 import com.example.busstationmanagementsystem.model.Passenger;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -42,13 +43,19 @@ public class PassengerRepository extends InMemoryRepository<Passenger, String> {
         @Override
         @Transactional(readOnly = true)
         public Optional<Passenger> findById(String id) {
-            return Optional.ofNullable(entityManager.find(Passenger.class, id));
+            Passenger passenger = entityManager.find(Passenger.class, id);
+            if (passenger != null) {
+                Hibernate.initialize(passenger.getTickets());
+            }
+            return Optional.ofNullable(passenger);
         }
 
         @Override
         @Transactional(readOnly = true)
         public List<Passenger> findAll() {
-            return entityManager.createQuery("select e from Passenger e", Passenger.class).getResultList();
+            return entityManager.createQuery(
+                    "select distinct p from Passenger p left join fetch p.tickets",
+                    Passenger.class).getResultList();
         }
 
         @Override

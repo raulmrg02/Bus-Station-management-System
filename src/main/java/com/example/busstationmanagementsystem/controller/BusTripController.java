@@ -62,7 +62,7 @@ public class BusTripController {
         try {
             tripService.scheduleTrip(trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
-            model.addAttribute("errorMessage", exception.getMessage());
+            rejectFieldError(bindingResult, exception);
             model.addAttribute("statuses", TripStatus.values());
             model.addAttribute("isUpdate", false);
             return "bus-trip/form";
@@ -95,12 +95,39 @@ public class BusTripController {
             }
             tripService.updateTrip(id, trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
-            model.addAttribute("errorMessage", exception.getMessage());
+            rejectFieldError(bindingResult, exception);
             model.addAttribute("statuses", TripStatus.values());
             model.addAttribute("isUpdate", true);
             return "bus-trip/form";
         }
         return "redirect:/trips";
+    }
+
+    private void rejectFieldError(BindingResult bindingResult, RuntimeException exception) {
+        String message = exception.getMessage();
+        String field;
+        if (exception instanceof NoSuchElementException) {
+            if (message.startsWith("Assigned route")) {
+                field = "routeId";
+            } else if (message.startsWith("Assigned bus")) {
+                field = "busId";
+            } else {
+                field = "id";
+            }
+        } else if (exception instanceof IllegalStateException) {
+            field = "busId";
+        } else if (message.toLowerCase().contains("arrival time")) {
+            field = "arrivalTime";
+        } else if (message.toLowerCase().contains("start time")) {
+            field = "startTime";
+        } else if (message.toLowerCase().contains("route")) {
+            field = "routeId";
+        } else if (message.toLowerCase().contains("bus")) {
+            field = "busId";
+        } else {
+            field = "id";
+        }
+        bindingResult.rejectValue(field, "trip.invalid", message);
     }
 
     @GetMapping("/{id}")

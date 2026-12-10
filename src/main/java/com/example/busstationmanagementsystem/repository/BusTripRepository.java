@@ -3,6 +3,7 @@ package com.example.busstationmanagementsystem.repository;
 import com.example.busstationmanagementsystem.model.BusTrip;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -42,13 +43,17 @@ public class BusTripRepository extends InMemoryRepository<BusTrip, String> {
         @Override
         @Transactional(readOnly = true)
         public Optional<BusTrip> findById(String id) {
-            return Optional.ofNullable(entityManager.find(BusTrip.class, id));
+            BusTrip trip = entityManager.find(BusTrip.class, id);
+            initializeCollections(trip);
+            return Optional.ofNullable(trip);
         }
 
         @Override
         @Transactional(readOnly = true)
         public List<BusTrip> findAll() {
-            return entityManager.createQuery("select e from BusTrip e", BusTrip.class).getResultList();
+            List<BusTrip> trips = entityManager.createQuery("select e from BusTrip e", BusTrip.class).getResultList();
+            trips.forEach(BusTripMysqlRepository::initializeCollections);
+            return trips;
         }
 
         @Override
@@ -59,6 +64,13 @@ public class BusTripRepository extends InMemoryRepository<BusTrip, String> {
             }
             entityManager.remove(entity);
             return true;
+        }
+
+        private static void initializeCollections(BusTrip trip) {
+            if (trip != null) {
+                Hibernate.initialize(trip.getTickets());
+                Hibernate.initialize(trip.getAssignments());
+            }
         }
     }
 }

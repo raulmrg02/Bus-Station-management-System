@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -59,7 +60,7 @@ public class DutyAssignmentController {
         try {
             dutyAssignmentService.assignDuty(assignment);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
-            model.addAttribute("errorMessage", exception.getMessage());
+            rejectFieldError(bindingResult, exception);
             model.addAttribute("roles", DutyRole.values());
             model.addAttribute("isUpdate", false);
             return "duty-assignment/form";
@@ -80,12 +81,36 @@ public class DutyAssignmentController {
         try {
             dutyAssignmentService.updateAssignment(id, assignment);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
-            model.addAttribute("errorMessage", exception.getMessage());
+            rejectFieldError(bindingResult, exception);
             model.addAttribute("roles", DutyRole.values());
             model.addAttribute("isUpdate", true);
             return "duty-assignment/form";
         }
         return "redirect:/duty-assignments";
+    }
+
+    private void rejectFieldError(BindingResult bindingResult, RuntimeException exception) {
+        String message = exception.getMessage();
+        String normalizedMessage = message.toLowerCase(Locale.ROOT);
+        String field;
+        if (exception instanceof NoSuchElementException) {
+            if (normalizedMessage.startsWith("trip not found")) {
+                field = "tripId";
+            } else if (normalizedMessage.startsWith("staff member not found")) {
+                field = "staffId";
+            } else {
+                field = "id";
+            }
+        } else if (normalizedMessage.contains("already assigned")) {
+            field = "staffId";
+        } else if (normalizedMessage.contains("trip")) {
+            field = "tripId";
+        } else if (normalizedMessage.contains("staff")) {
+            field = "staffId";
+        } else {
+            field = "id";
+        }
+        bindingResult.rejectValue(field, "assignment.invalid", message);
     }
 
     @GetMapping("/{id}")
