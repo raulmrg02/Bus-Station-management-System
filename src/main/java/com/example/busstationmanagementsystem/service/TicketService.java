@@ -6,6 +6,7 @@ import com.example.busstationmanagementsystem.model.Passenger;
 import com.example.busstationmanagementsystem.model.BusStation;
 import com.example.busstationmanagementsystem.model.Route;
 import com.example.busstationmanagementsystem.model.Ticket;
+import com.example.busstationmanagementsystem.model.TripStatus;
 import com.example.busstationmanagementsystem.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +44,7 @@ public class TicketService {
             throw new IllegalArgumentException("Ticket already exists with ID: " + ticket.getId());
         }
         BusTrip trip = getTrip(ticket.getTripId());
+        requirePlannedTrip(trip);
         Passenger passenger = passengerRepository.findById(ticket.getPassengerId())
                 .orElseThrow(() -> new NoSuchElementException("Passenger not found: " + ticket.getPassengerId()));
         validateSeatAndCapacity(ticket, trip, false);
@@ -70,7 +72,10 @@ public class TicketService {
     public Ticket updateTicket(String id, Ticket updatedTicket) {
         Ticket existingTicket = ticketRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Ticket not found: " + id));
+        BusTrip existingTrip = getTrip(existingTicket.getTripId());
+        requirePlannedTrip(existingTrip);
         BusTrip updatedTrip = getTrip(updatedTicket.getTripId());
+        requirePlannedTrip(updatedTrip);
         Passenger updatedPassenger = passengerRepository.findById(updatedTicket.getPassengerId())
                 .orElseThrow(() -> new NoSuchElementException("Passenger not found: " + updatedTicket.getPassengerId()));
         boolean movingToAnotherTrip = !existingTicket.getTripId().equals(updatedTicket.getTripId());
@@ -151,6 +156,19 @@ public class TicketService {
         }
         Bus bus = busRepository.findById(trip.getBusId())
                 .orElseThrow(() -> new NoSuchElementException("Bus not found for trip: " + trip.getBusId()));
+        String seatNumber = ticket.getSeatNumber();
+        if (!seatNumber.matches("\\d+[A-Za-z]?")) {
+            throw new IllegalArgumentException("Seat number must be a numeric seat ordinal, optionally followed by a letter");
+        }
+        int seatOrdinal;
+        try {
+            seatOrdinal = Integer.parseInt(seatNumber.replaceAll("[A-Za-z]$", ""));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Seat number is outside the supported range", exception);
+        }
+        if (seatOrdinal < 1 || seatOrdinal > bus.getCapacity()) {
+            throw new IllegalArgumentException("Seat number must be between 1 and bus capacity (" + bus.getCapacity() + ")");
+        }
         long occupiedSeats = trip.getTickets().stream()
                 .filter(existing -> excludedTicketId == null || !excludedTicketId.equals(existing.getId()))
                 .count();
@@ -162,6 +180,12 @@ public class TicketService {
                         && ticket.getSeatNumber().equalsIgnoreCase(existing.getSeatNumber()));
         if (seatTaken) {
             throw new IllegalArgumentException("Seat " + ticket.getSeatNumber() + " is already booked.");
+        }
+    }
+
+    private void requirePlannedTrip(BusTrip trip) {
+        if (trip.getStatus() != TripStatus.PLANNED) {
+            throw new IllegalStateException("Tickets can only be booked or edited for planned trips");
         }
     }
 

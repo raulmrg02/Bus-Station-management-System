@@ -55,11 +55,13 @@ public class BusService {
     }
 
     public void deleteById(String id) {
-        busTripService.getAllTrips().stream()
+        boolean hasTrips = busTripService.getAllTrips().stream()
                 .filter(trip -> id.equals(trip.getBusId()))
-                .map(trip -> trip.getId())
-                .toList()
-                .forEach(busTripService::deleteTrip);
+                .findAny()
+                .isPresent();
+        if (hasTrips) {
+            throw new IllegalStateException("Cannot delete bus " + id + " while trips reference it");
+        }
         busRepository.deleteById(id);
     }
 

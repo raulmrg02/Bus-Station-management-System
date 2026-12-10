@@ -34,6 +34,9 @@ public class BusTripService {
         if (trip.getId() == null || trip.getId().isBlank()) {
             throw new IllegalArgumentException("Bus trip ID cannot be empty");
         }
+        if (trip.getStatus() != TripStatus.PLANNED) {
+            throw new IllegalArgumentException("New trips must start in Planned status");
+        }
         if (busTripRepository.findById(trip.getId()).isPresent()) {
             throw new IllegalArgumentException("Bus trip already exists with ID: " + trip.getId());
         }
@@ -46,6 +49,13 @@ public class BusTripService {
     public BusTrip updateTrip(String id, BusTrip updatedTrip) {
         BusTrip existingTrip = busTripRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("BusTrip not found: " + id));
+        validateStatusTransition(existingTrip, updatedTrip.getStatus());
+        if (updatedTrip.getStartTime() == null) {
+            updatedTrip.setStartTime(existingTrip.getStartTime());
+        }
+        if (updatedTrip.getArrivalTime() == null) {
+            updatedTrip.setArrivalTime(existingTrip.getArrivalTime());
+        }
         Route route = validateTrip(updatedTrip, id);
         removeTripFromRouteAndStations(existingTrip);
         updatedTrip.setId(id);
@@ -73,6 +83,7 @@ public class BusTripService {
 
     public BusTrip updateTripStatus(String tripId, TripStatus status) {
         BusTrip trip = getTripById(tripId);
+        validateStatusTransition(trip, status);
         trip.setStatus(status);
         return busTripRepository.save(trip);
     }
@@ -85,11 +96,16 @@ public class BusTripService {
 
     public void deleteTrip(String id) {
         busTripRepository.findById(id).ifPresent(trip -> {
-            ticketService.getAllTickets().stream()
-                    .filter(ticket -> id.equals(ticket.getTripId()))
-                    .map(ticket -> ticket.getId())
-                    .toList()
-                    .forEach(ticketService::deleteTicket);
+            if (trip.getStatus() == TripStatus.ACTIVE || trip.getStatus() == TripStatus.COMPLETED) {
+                throw new IllegalStateException("Cannot delete an active or completed trip");
+            }
+            if (trip.getStatus() != TripStatus.PLANNED) {
+                throw new IllegalStateException("Only planned trips can be deleted");
+            }
+            boolean hasTickets = !ticketService.getTicketsByTrip(id).isEmpty();
+            if (hasTickets) {
+                throw new IllegalStateException("Cannot delete a planned trip while tickets are assigned; cancel or refund them first");
+            }
             dutyAssignmentService.getAllAssignments().stream()
                     .filter(assignment -> id.equals(assignment.getTripId()))
                     .map(assignment -> assignment.getId())
@@ -98,6 +114,28 @@ public class BusTripService {
             removeTripFromRouteAndStations(trip);
             busTripRepository.deleteById(id);
         });
+    }
+
+    private void validateStatusTransition(BusTrip trip, TripStatus newStatus) {
+        TripStatus currentStatus = trip.getStatus();
+        if (newStatus == null) {
+            throw new IllegalArgumentException("Trip status is required");
+        }
+        if (currentStatus == null) {
+            throw new IllegalStateException("Trip has no current status");
+        }
+        boolean allowed = currentStatus == newStatus
+                || currentStatus == TripStatus.PLANNED && newStatus == TripStatus.ACTIVE
+                || currentStatus == TripStatus.ACTIVE && newStatus == TripStatus.COMPLETED;
+        if (!allowed) {
+            throw new IllegalStateException("Invalid trip status transition: " + currentStatus + " -> " + newStatus);
+        }
+        if (currentStatus == TripStatus.PLANNED && newStatus == TripStatus.ACTIVE
+                && dutyAssignmentService.getAllAssignments().stream()
+                .noneMatch(assignment -> trip.getId().equals(assignment.getTripId())
+                        && assignment.getRole() == DutyRole.PRIMARY_DRIVER)) {
+            throw new IllegalStateException("Cannot activate a trip without a Primary Driver assignment");
+        }
     }
 
     private Route validateTrip(BusTrip trip, String excludedId) {

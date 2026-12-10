@@ -1,7 +1,6 @@
 package com.example.busstationmanagementsystem.service;
 
 import com.example.busstationmanagementsystem.model.BusStation;
-import com.example.busstationmanagementsystem.model.Route;
 import com.example.busstationmanagementsystem.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
@@ -59,12 +58,14 @@ public class BusStationService {
     }
 
     public void deleteById(String id) {
-        routeService.getAllRoutes().stream()
+        boolean hasRoutes = routeService.getAllRoutes().stream()
                 .filter(route -> route.getOrigin() != null && id.equals(route.getOrigin().getId())
                         || route.getDestination() != null && id.equals(route.getDestination().getId()))
-                .map(Route::getId)
-                .toList()
-                .forEach(routeService::deleteRoute);
+                .findAny()
+                .isPresent();
+        if (hasRoutes) {
+            throw new IllegalStateException("Cannot delete station " + id + " while routes reference it");
+        }
         stationRepository.deleteById(id);
     }
 

@@ -91,7 +91,9 @@ public class RouteService {
     }
 
     public boolean deleteRoute(String id) {
-        getTripsByRoute(id).forEach(trip -> busTripService.deleteTrip(trip.getId()));
+        if (!getTripsByRoute(id).isEmpty()) {
+            throw new IllegalStateException("Cannot delete route " + id + " while trips reference it");
+        }
         return routeRepository.deleteById(id);
     }
 

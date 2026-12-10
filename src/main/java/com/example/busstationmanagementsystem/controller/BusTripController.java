@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Validator;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,9 +19,11 @@ import java.util.NoSuchElementException;
 public class BusTripController {
 
     private final BusTripService tripService;
+    private final Validator validator;
 
-    public BusTripController(BusTripService tripService) {
+    public BusTripController(BusTripService tripService, Validator validator) {
         this.tripService = tripService;
+        this.validator = validator;
     }
 
     @GetMapping
@@ -69,16 +72,28 @@ public class BusTripController {
 
     @PostMapping("/{id}")
     public String updateTrip(@PathVariable("id") String id,
-                             @Valid @ModelAttribute("trip") BusTrip trip,
+                             @ModelAttribute("trip") BusTrip trip,
                              BindingResult bindingResult,
                              Model model) {
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("statuses", TripStatus.values());
-            model.addAttribute("isUpdate", true);
-            return "bus-trip/form";
-        }
         try {
-           tripService.updateTrip(id, trip);
+            BusTrip existingTrip = tripService.getTripById(id);
+            if (trip.getStartTime() == null) {
+                trip.setStartTime(existingTrip.getStartTime());
+            }
+            if (trip.getArrivalTime() == null) {
+                trip.setArrivalTime(existingTrip.getArrivalTime());
+            }
+            if (!bindingResult.hasErrors()) {
+                validator.validate(trip).forEach(violation ->
+                        bindingResult.rejectValue(violation.getPropertyPath().toString(),
+                                violation.getMessageTemplate(), violation.getMessage()));
+            }
+            if (bindingResult.hasErrors()) {
+                model.addAttribute("statuses", TripStatus.values());
+                model.addAttribute("isUpdate", true);
+                return "bus-trip/form";
+            }
+            tripService.updateTrip(id, trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             model.addAttribute("errorMessage", exception.getMessage());
             model.addAttribute("statuses", TripStatus.values());

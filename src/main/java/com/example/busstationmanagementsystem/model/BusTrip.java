@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
@@ -22,12 +23,24 @@ public class BusTrip {
     @Column(name = "route_id", length = 40)
     @NotBlank(message = "Route ID is required")
     private String routeId;
-    @Column(name = "bus_id", length = 40)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "route_id", referencedColumnName = "id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "fk_bus_trip_route",
+                    foreignKeyDefinition = "FOREIGN KEY (route_id) REFERENCES bus_route(id) ON DELETE RESTRICT"))
+    private Route route;
+    @Column(name = "bus_id", length = 20)
     @NotBlank(message = "Bus ID is required")
     private String busId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bus_id", referencedColumnName = "id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "fk_bus_trip_bus",
+                    foreignKeyDefinition = "FOREIGN KEY (bus_id) REFERENCES bus(id) ON DELETE RESTRICT"))
+    private Bus bus;
     @NotNull(message = "Start time is required")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime startTime;
     @NotNull(message = "Arrival time is required")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime arrivalTime; // erweiterung
     @OneToMany(fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)

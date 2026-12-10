@@ -6,6 +6,7 @@ import java.util.List;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -25,11 +26,15 @@ public class Route {
     @Size(max = 40, message = "Route ID can have at most 40 characters")
     private String id = IdGenerator.generate("RT");
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "origin_station_id")
+    @JoinColumn(name = "origin_station_id",
+            foreignKey = @ForeignKey(name = "fk_bus_route_origin_station",
+                    foreignKeyDefinition = "FOREIGN KEY (origin_station_id) REFERENCES bus_station(id) ON DELETE RESTRICT"))
     @NotNull(message = "Origin station is required")
     private BusStation origin;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "destination_station_id")
+    @JoinColumn(name = "destination_station_id",
+            foreignKey = @ForeignKey(name = "fk_bus_route_destination_station",
+                    foreignKeyDefinition = "FOREIGN KEY (destination_station_id) REFERENCES bus_station(id) ON DELETE RESTRICT"))
     @NotNull(message = "Destination station is required")
     private BusStation destination;
     @NotNull(message = "Distance is required")

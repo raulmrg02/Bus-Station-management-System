@@ -2,15 +2,21 @@ package com.example.busstationmanagementsystem.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "ticket")
+@Table(name = "ticket",
+        uniqueConstraints = @UniqueConstraint(name = "uk_ticket_trip_seat", columnNames = {"trip_id", "seat_number"}))
 public class Ticket {
     @Id
     @Column(length = 40)
@@ -20,9 +26,19 @@ public class Ticket {
     @Column(name = "trip_id", length = 40)
     @NotBlank(message = "Trip is required")
     private String tripId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_id", referencedColumnName = "id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "fk_ticket_trip",
+                    foreignKeyDefinition = "FOREIGN KEY (trip_id) REFERENCES bus_trip(id) ON DELETE RESTRICT"))
+    private BusTrip trip;
     @Column(name = "passenger_id", length = 40)
     @NotBlank(message = "Passenger is required")
     private String passengerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "passenger_id", referencedColumnName = "id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "fk_ticket_passenger",
+                    foreignKeyDefinition = "FOREIGN KEY (passenger_id) REFERENCES passenger(id) ON DELETE RESTRICT"))
+    private Passenger passenger;
     @NotBlank(message = "Seat number is required")
     @Size(max = 10, message = "Seat number can have at most 10 characters")
     private String seatNumber;
