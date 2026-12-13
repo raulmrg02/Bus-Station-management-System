@@ -5,6 +5,7 @@
     <title th:text="${isUpdate} ? 'Update Bus Station' : 'Create Bus Station'">Create Bus Station</title>
 </head>
 <body>
+<div th:insert="~{fragments/navigation :: navigation}"></div>
 <h1 th:text="${isUpdate} ? 'Update Bus Station' : 'Add a New Bus Station'">Add a New Bus Station</h1>
 
 <p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>

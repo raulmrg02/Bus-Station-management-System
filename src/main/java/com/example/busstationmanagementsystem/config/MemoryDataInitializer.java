@@ -4,7 +4,6 @@ import com.example.busstationmanagementsystem.model.*;
 import com.example.busstationmanagementsystem.service.*;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -13,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Profile("memory")
 public class MemoryDataInitializer implements ApplicationRunner {
     private static final int SAMPLE_COUNT = 10;
 
@@ -25,6 +23,7 @@ public class MemoryDataInitializer implements ApplicationRunner {
     private final StaffService staffService;
     private final DutyAssignmentService dutyAssignmentService;
     private final TicketService ticketService;
+    private final StorageSelection storageSelection;
 
     public MemoryDataInitializer(BusService busService,
                                  BusStationService busStationService,
@@ -33,7 +32,8 @@ public class MemoryDataInitializer implements ApplicationRunner {
                                  PassengerService passengerService,
                                  StaffService staffService,
                                  DutyAssignmentService dutyAssignmentService,
-                                 TicketService ticketService) {
+                                 TicketService ticketService,
+                                 StorageSelection storageSelection) {
         this.busService = busService;
         this.busStationService = busStationService;
         this.routeService = routeService;
@@ -42,10 +42,21 @@ public class MemoryDataInitializer implements ApplicationRunner {
         this.staffService = staffService;
         this.dutyAssignmentService = dutyAssignmentService;
         this.ticketService = ticketService;
+        this.storageSelection = storageSelection;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        StorageType previousSelection = storageSelection.getSelected();
+        storageSelection.select(StorageType.MEMORY);
+        try {
+            initializeMemoryStorage();
+        } finally {
+            storageSelection.select(previousSelection);
+        }
+    }
+
+    private void initializeMemoryStorage() {
         List<BusStation> stations = new ArrayList<>();
         List<Route> routes = new ArrayList<>();
         List<BusTrip> trips = new ArrayList<>();

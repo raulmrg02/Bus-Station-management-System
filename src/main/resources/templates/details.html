@@ -5,6 +5,7 @@
     <title th:text="${title} + ' Details'">Details</title>
 </head>
 <body>
+<div th:insert="~{fragments/navigation :: navigation}"></div>
 <h1 th:text="${title} + ' Details'">Details</h1>
 
 <table border="1" cellpadding="6" cellspacing="0">

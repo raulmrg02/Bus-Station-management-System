@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - Bus Station Management</title>
+</head>
+<body>
+<h1>Bus Station Management</h1>
+<p>Choose where the application should read and store data.</p>
+<p>Current data source: <strong th:text="${selectedStorage.label}">File</strong></p>
+
+<form th:action="@{/home/storage}" method="post">
+    <label for="storageType">Data source</label>
+    <select id="storageType" name="storageType">
+        <option th:each="storage : ${storageTypes}"
+                th:value="${storage}"
+                th:text="${storage.label}"
+                th:selected="${storage == selectedStorage}">File</option>
+    </select>
+    <button type="submit">Apply</button>
+</form>
+
+<nav>
+    <a th:href="@{/buses}">Buses</a> |
+    <a th:href="@{/stations}">Stations</a> |
+    <a th:href="@{/routes}">Routes</a> |
+    <a th:href="@{/trips}">Trips</a> |
+    <a th:href="@{/passengers}">Passengers</a> |
+    <a th:href="@{/staff}">Staff</a> |
+    <a th:href="@{/duty-assignments}">Duty assignments</a> |
+    <a th:href="@{/tickets}">Tickets</a>
+</nav>
+</body>
+</html>

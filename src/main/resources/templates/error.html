@@ -5,6 +5,7 @@
     <title>Error</title>
 </head>
 <body>
+<div th:insert="~{fragments/navigation :: navigation}"></div>
 <h1 th:text="${status != null ? status + ' - ' + error : 'Error'}">404 - Not Found</h1>
 
 <h2>What went wrong?</h2>

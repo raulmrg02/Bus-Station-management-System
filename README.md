@@ -10,30 +10,12 @@ docker compose up -d
 
 ## Storage configuration
 
-Choose exactly one storage profile. The default `file` profile persists data in JSON files. The `memory` profile stores
-data in memory and starts with ten sample records for each model; all memory data is lost when the application stops.
-Do not activate both profiles together. File storage uses the `src/main/resources/data` directory relative to the
-application's working directory, and file-mode changes are written there.
-
-To start with the ten in-memory sample records:
-
-```shell
-./mvnw spring-boot:run -Dspring-boot.run.profiles=memory
-```
-
-To use persistent file storage, run `./mvnw spring-boot:run` or explicitly select `file` with
-`-Dspring-boot.run.profiles=file`.
-
-The `mysql` profile connects to the MySQL database configured in `application-mysql.properties`. On its first
-startup, it creates ten example records for each entity and links the related stations, routes, trips, staff,
-passengers, duty assignments, and tickets. A database-side initialization marker prevents the examples from being
-recreated on later startups, so edits and deletions remain in effect.
-
-Start the application with the MySQL profile using:
-
-```shell
-./mvnw spring-boot:run -Dspring-boot.run.profiles=mysql
-./mvnw spring-boot:run "-Dspring-boot.run.profiles=mysql"``
+Start the application with `./mvnw spring-boot:run` and open `http://localhost:8080/home` to choose file, in-memory,
+or MySQL storage. The choice is shared by all users of the running application and can be changed from the Home /
+Data source link on every page. Switching sources selects that source's existing data; it does not copy data between
+them. File storage persists JSON files under `src/main/resources/data`; in-memory storage starts with ten sample
+records per model and is cleared when the application stops. MySQL uses the connection configured in
+`application-mysql.properties`; start its container with `docker compose up -d` before selecting it.
 
 ## Architecture Decisions
 

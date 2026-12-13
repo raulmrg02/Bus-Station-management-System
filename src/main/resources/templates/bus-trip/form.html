@@ -5,6 +5,7 @@
     <title th:text="${isUpdate} ? 'Update Bus Trip' : 'Schedule Bus Trip'">Schedule Bus Trip</title>
 </head>
 <body>
+<div th:insert="~{fragments/navigation :: navigation}"></div>
 <h1 th:text="${isUpdate} ? 'Update Bus Trip' : 'Schedule a New Bus Trip'">Schedule a New Bus Trip</h1>
 
 <form th:action="${isUpdate} ? @{/trips/{id}(id=${trip.id})} : @{/trips}" th:object="${trip}" method="post" novalidate>

@@ -1,6 +1,7 @@
 package com.example.busstationmanagementsystem.repository;
 
 import com.example.busstationmanagementsystem.model.*;
+import com.example.busstationmanagementsystem.config.StorageSelection;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,7 +11,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,14 +29,58 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
-@Profile("memory")
+@Primary
 public class StaffRepository extends InMemoryRepository<Staff, String> {
-    public StaffRepository() {
+    private final StorageSelection storageSelection;
+    private final ObjectProvider<StaffFileRepository> fileRepository;
+    private final ObjectProvider<StaffMysqlRepository> mysqlRepository;
+
+    public StaffRepository(StorageSelection storageSelection,
+                           ObjectProvider<StaffFileRepository> fileRepository,
+                           ObjectProvider<StaffMysqlRepository> mysqlRepository) {
         super(Staff::getId);
+        this.storageSelection = storageSelection;
+        this.fileRepository = fileRepository;
+        this.mysqlRepository = mysqlRepository;
+    }
+
+    @Override
+    public Staff save(Staff staff) {
+        return switch (storageSelection.getSelected()) {
+            case FILE -> fileRepository.getObject().save(staff);
+            case MEMORY -> super.save(staff);
+            case MYSQL -> mysqlRepository.getObject().save(staff);
+        };
+    }
+
+    @Override
+    public Optional<Staff> findById(String id) {
+        return switch (storageSelection.getSelected()) {
+            case FILE -> fileRepository.getObject().findById(id);
+            case MEMORY -> super.findById(id);
+            case MYSQL -> mysqlRepository.getObject().findById(id);
+        };
+    }
+
+    @Override
+    public List<Staff> findAll() {
+        return switch (storageSelection.getSelected()) {
+            case FILE -> fileRepository.getObject().findAll();
+            case MEMORY -> super.findAll();
+            case MYSQL -> mysqlRepository.getObject().findAll();
+        };
+    }
+
+    @Override
+    public boolean deleteById(String id) {
+        return switch (storageSelection.getSelected()) {
+            case FILE -> fileRepository.getObject().deleteById(id);
+            case MEMORY -> super.deleteById(id);
+            case MYSQL -> mysqlRepository.getObject().deleteById(id);
+        };
     }
 
     @Repository
-    @Profile("file")
     public static class StaffFileRepository implements CrudRepository<Staff, String> {
         private final Map<String, Staff> storage = new ConcurrentHashMap<>();
         private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
@@ -138,7 +185,7 @@ public class StaffRepository extends InMemoryRepository<Staff, String> {
     }
 
     @Repository
-    @Profile("mysql")
+    @Lazy
     @Transactional
     public static class StaffMysqlRepository implements CrudRepository<Staff, String> {
         @PersistenceContext
