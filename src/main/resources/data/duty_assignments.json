@@ -1,62 +1,51 @@
-[
-  {
-    "id": "DA-001",
-    "tripId": "TRIP-2026-01",
-    "staffId": "DRV-101",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-002",
-    "tripId": "TRIP-2026-01",
-    "staffId": "DRV-102",
-    "role": "RESERVE_DRIVER"
-  },
-  {
-    "id": "DA-003",
-    "tripId": "TRIP-2026-02",
-    "staffId": "DRV-103",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-004",
-    "tripId": "TRIP-2026-03",
-    "staffId": "DRV-104",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-005",
-    "tripId": "TRIP-2026-03",
-    "staffId": "DRV-101",
-    "role": "RESERVE_DRIVER"
-  },
-  {
-    "id": "DA-006",
-    "tripId": "TRIP-2026-04",
-    "staffId": "DRV-105",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-007",
-    "tripId": "TRIP-2026-05",
-    "staffId": "DRV-106",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-008",
-    "tripId": "TRIP-2026-06",
-    "staffId": "DRV-107",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-009",
-    "tripId": "TRIP-2026-07",
-    "staffId": "DRV-108",
-    "role": "PRIMARY_DRIVER"
-  },
-  {
-    "id": "DA-010",
-    "tripId": "TRIP-2026-08",
-    "staffId": "DRV-109",
-    "role": "PRIMARY_DRIVER"
-  }
-]
+[ {
+  "id" : "DA-8C4EDF71",
+  "tripId" : "TR-12C9994D",
+  "staffId" : "SF-E6288C8D",
+  "role" : "RESERVE_DRIVER"
+}, {
+  "id" : "DA-D19A4619",
+  "tripId" : "TR-7FADFBB4",
+  "staffId" : "SF-21A3989E",
+  "role" : "PRIMARY_DRIVER"
+}, {
+  "id" : "DA-585BD91D",
+  "tripId" : "TR-F60F9439",
+  "staffId" : "SF-775C6FB6",
+  "role" : "PRIMARY_DRIVER"
+}, {
+  "id" : "DA-38D1EC00",
+  "tripId" : "TR-B1256CF5",
+  "staffId" : "SF-90C2C710",
+  "role" : "PRIMARY_DRIVER"
+}, {
+  "id" : "DA-F9EE3ECD",
+  "tripId" : "TR-083CF921",
+  "staffId" : "SF-D014DC35",
+  "role" : "PRIMARY_DRIVER"
+}, {
+  "id" : "DA-FDAF6AB7",
+  "tripId" : "TR-F60F9439",
+  "staffId" : "SF-CBD926D0",
+  "role" : "RESERVE_DRIVER"
+}, {
+  "id" : "DA-39766C64",
+  "tripId" : "TR-23F7B5A2",
+  "staffId" : "SF-1A64F6E9",
+  "role" : "PRIMARY_DRIVER"
+}, {
+  "id" : "DA-F202356C",
+  "tripId" : "TR-0810A2D8",
+  "staffId" : "SF-238C87BA",
+  "role" : "PRIMARY_DRIVER"
+}, {
+  "id" : "DA-DD986C30",
+  "tripId" : "TR-7FADFBB4",
+  "staffId" : "SF-775C6FB6",
+  "role" : "RESERVE_DRIVER"
+}, {
+  "id" : "DA-7E5E940C",
+  "tripId" : "TR-88C3A288",
+  "staffId" : "SF-7032547A",
+  "role" : "PRIMARY_DRIVER"
+} ]

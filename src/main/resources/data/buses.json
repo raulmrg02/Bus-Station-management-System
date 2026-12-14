@@ -1,6 +1,6 @@
 [
   {
-    "id": "BUS-001",
+    "id": "B-DCED3A7F",
     "registrationNumber": "B-123-XYZ",
     "capacity": 50,
     "status": "ACTIVE",
@@ -8,7 +8,7 @@
     "manufactureYear": 2022
   },
   {
-    "id": "BUS-002",
+    "id": "B-DFE15475",
     "registrationNumber": "CJ-45-ABC",
     "capacity": 35,
     "status": "ACTIVE",
@@ -16,7 +16,7 @@
     "manufactureYear": 2021
   },
   {
-    "id": "BUS-003",
+    "id": "B-82EFFBFE",
     "registrationNumber": "TM-99-DEF",
     "capacity": 55,
     "status": "DOWN",
@@ -24,7 +24,7 @@
     "manufactureYear": 2018
   },
   {
-    "id": "BUS-004",
+    "id": "B-55D0B8C2",
     "registrationNumber": "BV-10-GHI",
     "capacity": 49,
     "status": "ACTIVE",
@@ -32,7 +32,7 @@
     "manufactureYear": 2020
   },
   {
-    "id": "BUS-005",
+    "id": "B-F596858A",
     "registrationNumber": "SB-20-JKL",
     "capacity": 45,
     "status": "ACTIVE",
@@ -40,7 +40,7 @@
     "manufactureYear": 2019
   },
   {
-    "id": "BUS-006",
+    "id": "B-4A7EB14D",
     "registrationNumber": "BH-30-MNO",
     "capacity": 52,
     "status": "ACTIVE",
@@ -48,7 +48,7 @@
     "manufactureYear": 2023
   },
   {
-    "id": "BUS-007",
+    "id": "B-9DC62637",
     "registrationNumber": "CJ-40-PQR",
     "capacity": 40,
     "status": "ACTIVE",
@@ -56,7 +56,7 @@
     "manufactureYear": 2020
   },
   {
-    "id": "BUS-008",
+    "id": "B-46F89797",
     "registrationNumber": "AR-50-STU",
     "capacity": 48,
     "status": "ACTIVE",
@@ -64,7 +64,7 @@
     "manufactureYear": 2022
   },
   {
-    "id": "BUS-009",
+    "id": "B-95C7B1EE",
     "registrationNumber": "IS-60-VWX",
     "capacity": 36,
     "status": "ACTIVE",
@@ -72,7 +72,7 @@
     "manufactureYear": 2021
   },
   {
-    "id": "BUS-010",
+    "id": "B-EEEAC1D4",
     "registrationNumber": "CJ-01-ABC",
     "capacity": 48,
     "status": "ACTIVE",

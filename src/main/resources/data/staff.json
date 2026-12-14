@@ -1,111 +1,117 @@
 [ {
-  "id" : "DRV-108",
-  "name" : "Paul Vasile",
-  "assignments" : [ {
-    "id" : "DA-009",
-    "tripId" : "TRIP-2026-07",
-    "staffId" : "DRV-108",
-    "role" : "PRIMARY_DRIVER"
-  } ],
-  "yearsOfExperience" : 4,
-  "type" : "DRIVER"
-}, {
-  "id" : "DRV-109",
-  "name" : "Irina Tudor",
-  "assignments" : [ {
-    "id" : "DA-010",
-    "tripId" : "TRIP-2026-08",
-    "staffId" : "DRV-109",
-    "role" : "PRIMARY_DRIVER"
-  } ],
-  "yearsOfExperience" : 8,
-  "type" : "DRIVER"
-}, {
-  "id" : "DRV-106",
+  "id" : "SF-238C87BA",
   "name" : "George Nistor",
   "assignments" : [ {
-    "id" : "DA-007",
-    "tripId" : "TRIP-2026-05",
-    "staffId" : "DRV-106",
+    "id" : "DA-F202356C",
+    "tripId" : "TR-0810A2D8",
+    "staffId" : "SF-238C87BA",
     "role" : "PRIMARY_DRIVER"
   } ],
   "yearsOfExperience" : 11,
   "type" : "DRIVER"
 }, {
-  "id" : "DRV-107",
-  "name" : "Oana Marinescu",
-  "assignments" : [ {
-    "id" : "DA-008",
-    "tripId" : "TRIP-2026-06",
-    "staffId" : "DRV-107",
-    "role" : "PRIMARY_DRIVER"
-  } ],
-  "yearsOfExperience" : 6,
+  "id" : "SF-30E340E1",
+  "name" : "Dan Matei",
+  "assignments" : [ ],
+  "yearsOfExperience" : 10,
   "type" : "DRIVER"
 }, {
-  "id" : "DRV-104",
+  "id" : "SF-21A3989E",
   "name" : "Cristian Stan",
   "assignments" : [ {
-    "id" : "DA-004",
-    "tripId" : "TRIP-2026-03",
-    "staffId" : "DRV-104",
+    "id" : "DA-D19A4619",
+    "tripId" : "TR-7FADFBB4",
+    "staffId" : "SF-21A3989E",
     "role" : "PRIMARY_DRIVER"
   } ],
   "yearsOfExperience" : 3,
   "type" : "DRIVER"
 }, {
-  "id" : "DRV-105",
+  "id" : "SF-7032547A",
   "name" : "Laura Dobre",
   "assignments" : [ {
-    "id" : "DA-006",
-    "tripId" : "TRIP-2026-04",
-    "staffId" : "DRV-105",
+    "id" : "DA-7E5E940C",
+    "tripId" : "TR-88C3A288",
+    "staffId" : "SF-7032547A",
     "role" : "PRIMARY_DRIVER"
   } ],
   "yearsOfExperience" : 7,
   "type" : "DRIVER"
 }, {
-  "id" : "DRV-102",
-  "name" : "Andrei Ionescu",
+  "id" : "SF-90C2C710",
+  "name" : "Paul Vasile",
   "assignments" : [ {
-    "id" : "DA-002",
-    "tripId" : "TRIP-2026-01",
-    "staffId" : "DRV-102",
-    "role" : "RESERVE_DRIVER"
-  } ],
-  "yearsOfExperience" : 5,
-  "type" : "DRIVER"
-}, {
-  "id" : "DRV-103",
-  "name" : "Mihai Dumitrescu",
-  "assignments" : [ {
-    "id" : "DA-003",
-    "tripId" : "TRIP-2026-02",
-    "staffId" : "DRV-103",
+    "id" : "DA-38D1EC00",
+    "tripId" : "TR-B1256CF5",
+    "staffId" : "SF-90C2C710",
     "role" : "PRIMARY_DRIVER"
   } ],
-  "yearsOfExperience" : 9,
+  "yearsOfExperience" : 4,
   "type" : "DRIVER"
 }, {
-  "id" : "DRV-101",
+  "id" : "SF-1A64F6E9",
+  "name" : "Irina Tudor",
+  "assignments" : [ {
+    "id" : "DA-39766C64",
+    "tripId" : "TR-23F7B5A2",
+    "staffId" : "SF-1A64F6E9",
+    "role" : "PRIMARY_DRIVER"
+  } ],
+  "yearsOfExperience" : 8,
+  "type" : "DRIVER"
+}, {
+  "id" : "SF-775C6FB6",
   "name" : "Ion Popescu",
   "assignments" : [ {
-    "id" : "DA-001",
-    "tripId" : "TRIP-2026-01",
-    "staffId" : "DRV-101",
+    "id" : "DA-585BD91D",
+    "tripId" : "TR-F60F9439",
+    "staffId" : "SF-775C6FB6",
     "role" : "PRIMARY_DRIVER"
   }, {
-    "id" : "DA-005",
-    "tripId" : "TRIP-2026-03",
-    "staffId" : "DRV-101",
+    "id" : "DA-DD986C30",
+    "tripId" : "TR-7FADFBB4",
+    "staffId" : "SF-775C6FB6",
     "role" : "RESERVE_DRIVER"
   } ],
   "yearsOfExperience" : 12,
   "type" : "DRIVER"
 }, {
-  "id" : "DRV-110",
-  "name" : "Dan Matei",
+  "id" : "SF-EE65C14E",
+  "name" : "dasdwads",
   "assignments" : [ ],
-  "yearsOfExperience" : 10,
+  "employeeCode" : "MGR-101",
+  "type" : "MANAGER"
+}, {
+  "id" : "SF-D014DC35",
+  "name" : "Oana Marinescu",
+  "assignments" : [ {
+    "id" : "DA-F9EE3ECD",
+    "tripId" : "TR-083CF921",
+    "staffId" : "SF-D014DC35",
+    "role" : "PRIMARY_DRIVER"
+  } ],
+  "yearsOfExperience" : 6,
+  "type" : "DRIVER"
+}, {
+  "id" : "SF-E6288C8D",
+  "name" : "Mihai Dumitrescu",
+  "assignments" : [ {
+    "id" : "DA-8C4EDF71",
+    "tripId" : "TR-12C9994D",
+    "staffId" : "SF-E6288C8D",
+    "role" : "RESERVE_DRIVER"
+  } ],
+  "yearsOfExperience" : 9,
+  "type" : "DRIVER"
+}, {
+  "id" : "SF-CBD926D0",
+  "name" : "Andrei Ionescu",
+  "assignments" : [ {
+    "id" : "DA-FDAF6AB7",
+    "tripId" : "TR-F60F9439",
+    "staffId" : "SF-CBD926D0",
+    "role" : "RESERVE_DRIVER"
+  } ],
+  "yearsOfExperience" : 5,
   "type" : "DRIVER"
 } ]

@@ -14,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -64,11 +65,13 @@ class MemoryDataInitializerTests {
 
         assertTrue(staffService.getAllDrivers().size() > 0);
         assertTrue(staffService.getAllTripManagers().size() > 0);
-        assertEquals(1, busTripService.getTripById("MEM-TRIP-01").getTickets().size());
-        assertEquals(1, busTripService.getTripById("MEM-TRIP-01").getAssignments().size());
-        assertEquals(1, passengerService.getPassengerById("MEM-PASSENGER-01").getTickets().size());
-        assertTrue(busStationService.getStationById("MEM-STATION-01").getTrips().size() > 0);
-        assertTrue(routeService.getRouteById("MEM-ROUTE-01").getTrips().size() > 0);
+        BusTrip trip = seededTrip();
+        assertEquals(1, trip.getTickets().size());
+        assertEquals(1, trip.getAssignments().size());
+        assertEquals(1, passengerService.getPassengerById(trip.getTickets().get(0).getPassengerId()).getTickets().size());
+        Route route = routeService.getRouteById(trip.getRouteId());
+        assertTrue(busStationService.getStationById(route.getOrigin().getId()).getTrips().size() > 0);
+        assertTrue(route.getTrips().size() > 0);
     }
 
     @Test
@@ -76,69 +79,95 @@ class MemoryDataInitializerTests {
         HttpClient client = HttpClient.newHttpClient();
         List<String> endpoints = List.of("buses", "stations", "routes", "trips", "passengers",
                 "staff", "duty-assignments", "tickets");
+        List<String> idPrefixes = List.of("B", "ST", "RT", "TR", "P", "SF", "DA", "T");
 
-        for (String endpoint : endpoints) {
+        for (int i = 0; i < endpoints.size(); i++) {
+            String endpoint = endpoints.get(i);
             HttpResponse<String> response = client.send(HttpRequest.newBuilder(
                             URI.create("http://localhost:" + port + "/" + endpoint)).GET().build(),
                     HttpResponse.BodyHandlers.ofString());
             assertEquals(200, response.statusCode(), endpoint);
             assertEquals(11, response.body().split("<tr>", -1).length - 1, endpoint);
-            assertTrue(response.body().contains("MEM-"), endpoint);
+            assertTrue(response.body().matches("(?s).*\\b" + idPrefixes.get(i) + "-[A-F0-9]{8}\\b.*"), endpoint);
         }
     }
 
     @Test
-    void showsExistingDatesWhenEditingATrip() throws Exception {
+    void showsTripManagerInDutyAssignmentRoleColumn() throws Exception {
         HttpResponse<String> response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
-                        URI.create("http://localhost:" + port + "/trips/MEM-TRIP-01/edit")).GET().build(),
+                        URI.create("http://localhost:" + port + "/duty-assignments")).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
 
         assertEquals(200, response.statusCode());
-        assertTrue(response.body().contains("id=\"startTime\" name=\"startTime\" value=\"2027-01-01T08:00\""),
+        assertTrue(response.body().contains("Trip Manager"));
+    }
+
+    @Test
+    void showsExistingDatesWhenEditingATrip() throws Exception {
+        BusTrip trip = seededTrip();
+        HttpResponse<String> response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
+                        URI.create("http://localhost:" + port + "/trips/" + trip.getId() + "/edit")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(200, response.statusCode());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+        assertTrue(response.body().contains("id=\"startTime\" step=\"1\" name=\"startTime\" value=\""
+                        + trip.getStartTime().format(formatter) + "\""),
                 "Start time should render in datetime-local format");
-        assertTrue(response.body().contains("id=\"arrivalTime\" name=\"arrivalTime\" value=\"2027-01-01T10:00\""),
+        assertTrue(response.body().contains("id=\"arrivalTime\" step=\"1\" name=\"arrivalTime\" value=\""
+                        + trip.getArrivalTime().format(formatter) + "\""),
                 "Arrival time should render in datetime-local format");
     }
 
     @Test
     void preservesTripDatesWhenAnUpdateOmitsThem() throws Exception {
-        BusTrip originalTrip = busTripService.getTripById("MEM-TRIP-01");
-        String formData = "id=MEM-TRIP-01&routeId=MEM-ROUTE-01&busId=MEM-BUS-01&status=PLANNED";
+        BusTrip originalTrip = seededTrip();
+        String formData = "id=" + originalTrip.getId() + "&routeId=" + originalTrip.getRouteId()
+                + "&busId=" + originalTrip.getBusId() + "&status=PLANNED";
         HttpResponse<String> response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
-                        URI.create("http://localhost:" + port + "/trips/MEM-TRIP-01"))
+                        URI.create("http://localhost:" + port + "/trips/" + originalTrip.getId()))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(formData))
                 .build(), HttpResponse.BodyHandlers.ofString());
 
         assertEquals(302, response.statusCode());
-        BusTrip updatedTrip = busTripService.getTripById("MEM-TRIP-01");
+        BusTrip updatedTrip = busTripService.getTripById(originalTrip.getId());
         assertEquals(originalTrip.getStartTime(), updatedTrip.getStartTime());
         assertEquals(originalTrip.getArrivalTime(), updatedTrip.getArrivalTime());
     }
 
     @Test
     void seededTicketsSupportSeatValidationAndCrud() {
+        BusTrip trip = seededTrip();
+        Ticket existingTicket = trip.getTickets().get(0);
+        String otherPassengerId = passengerService.getAllPassengers().stream()
+                .map(Passenger::getId)
+                .filter(id -> !id.equals(existingTicket.getPassengerId()))
+                .findFirst().orElseThrow();
         assertThrows(IllegalArgumentException.class, () -> ticketService.bookTicket(
-                new Ticket("MEM-TICKET-DUPLICATE-SEAT", "MEM-TRIP-01", "MEM-PASSENGER-02", "01A", 30.0)));
+                new Ticket("TEST-TICKET-DUPLICATE-SEAT", trip.getId(), otherPassengerId,
+                        existingTicket.getSeatNumber(), 30.0)));
 
         Ticket addedTicket = ticketService.bookTicket(
-                new Ticket("MEM-TICKET-CHECK", "MEM-TRIP-01", "MEM-PASSENGER-02", "02A", 30.0));
+                new Ticket("TEST-TICKET-CHECK", trip.getId(), otherPassengerId, "45A", 30.0));
         assertEquals(11, ticketService.getAllTickets().size());
-        assertTrue(busTripService.getTripById("MEM-TRIP-01").getTickets().stream()
+        assertTrue(busTripService.getTripById(trip.getId()).getTickets().stream()
                 .anyMatch(ticket -> ticket.getId().equals(addedTicket.getId())));
         assertTrue(ticketService.deleteTicket(addedTicket.getId()));
         assertEquals(10, ticketService.getAllTickets().size());
-        assertEquals(1, busTripService.getTripById("MEM-TRIP-01").getTickets().size());
+        assertEquals(1, busTripService.getTripById(trip.getId()).getTickets().size());
     }
 
     @Test
     void rejectsDeletingRecordsWithDependentChildren() {
-        assertThrows(IllegalStateException.class, () -> busStationService.deleteById("MEM-STATION-01"));
-        assertThrows(IllegalStateException.class, () -> routeService.deleteRoute("MEM-ROUTE-01"));
-        assertThrows(IllegalStateException.class, () -> busService.deleteById("MEM-BUS-01"));
-        assertThrows(IllegalStateException.class, () -> busTripService.deleteTrip("MEM-TRIP-01"));
-        assertEquals(1, ticketService.getTicketsByTrip("MEM-TRIP-01").size());
-        assertEquals(1, busTripService.getTripById("MEM-TRIP-01").getAssignments().size());
+        BusTrip trip = seededTrip();
+        Route route = routeService.getRouteById(trip.getRouteId());
+        assertThrows(IllegalStateException.class, () -> busStationService.deleteById(route.getOrigin().getId()));
+        assertThrows(IllegalStateException.class, () -> routeService.deleteRoute(route.getId()));
+        assertThrows(IllegalStateException.class, () -> busService.deleteById(trip.getBusId()));
+        assertThrows(IllegalStateException.class, () -> busTripService.deleteTrip(trip.getId()));
+        assertEquals(1, ticketService.getTicketsByTrip(trip.getId()).size());
+        assertEquals(1, busTripService.getTripById(trip.getId()).getAssignments().size());
     }
 
     @Test
@@ -147,23 +176,26 @@ class MemoryDataInitializerTests {
         String tripId = "TEST-TRIP-GUARDS";
         String ticketId = "TEST-TICKET-GUARDS";
         String assignmentId = "TEST-DUTY-GUARDS";
+        BusTrip seededTrip = seededTrip();
+        String passengerId = seededTrip.getTickets().get(0).getPassengerId();
         busService.registerBus(new Bus(busId, "TEST-REG-GUARDS", 45,
                 BusStatus.ACTIVE, "Guard Test Bus", 2024));
-        BusTrip trip = busTripService.scheduleTrip(new BusTrip(tripId, "MEM-ROUTE-01", busId,
+        BusTrip trip = busTripService.scheduleTrip(new BusTrip(tripId, seededTrip.getRouteId(), busId,
                 LocalDateTime.of(2028, 1, 1, 8, 0),
                 LocalDateTime.of(2028, 1, 1, 10, 0), TripStatus.PLANNED));
-        ticketService.bookTicket(new Ticket(ticketId, tripId, "MEM-PASSENGER-01", "01A", 30.0));
+        ticketService.bookTicket(new Ticket(ticketId, tripId, passengerId, "01A", 30.0));
 
         try {
             BusTrip activateRequest = new BusTrip(tripId, trip.getRouteId(), trip.getBusId(),
                     trip.getStartTime(), trip.getArrivalTime(), TripStatus.ACTIVE);
             assertThrows(IllegalStateException.class, () -> busTripService.updateTrip(tripId, activateRequest));
 
-            dutyAssignmentService.assignDuty(new DutyAssignment(assignmentId, tripId, "MEM-STAFF-01",
+            String driverId = staffService.getAllDrivers().get(0).getId();
+            dutyAssignmentService.assignDuty(new DutyAssignment(assignmentId, tripId, driverId,
                     DutyRole.PRIMARY_DRIVER));
             busTripService.updateTrip(tripId, activateRequest);
             assertThrows(IllegalStateException.class, () -> ticketService.updateTicket(ticketId,
-                    new Ticket(ticketId, tripId, "MEM-PASSENGER-01", "02A", 30.0)));
+                    new Ticket(ticketId, tripId, passengerId, "02A", 30.0)));
             assertThrows(IllegalStateException.class, () -> busTripService.updateTripStatus(tripId, TripStatus.PLANNED));
             assertThrows(IllegalStateException.class, () -> busTripService.deleteTrip(tripId));
 
@@ -183,7 +215,69 @@ class MemoryDataInitializerTests {
 
     @Test
     void rejectsSeatOrdinalsAboveBusCapacity() {
+        BusTrip trip = seededTrip();
+        int outOfRangeSeat = busService.getBusById(trip.getBusId()).getCapacity() + 1;
         assertThrows(IllegalArgumentException.class, () -> ticketService.bookTicket(
-                new Ticket("TEST-TICKET-OUT-OF-RANGE", "MEM-TRIP-01", "MEM-PASSENGER-02", "46A", 30.0)));
+                new Ticket("TEST-TICKET-OUT-OF-RANGE", trip.getId(),
+                        trip.getTickets().get(0).getPassengerId(), outOfRangeSeat + "A", 30.0)));
+    }
+
+    @Test
+    void validatesDutyRolesByConcreteStaffTypeAndRejectsOverlaps() {
+        String firstTripId = "TEST-STAFF-TRIP-1";
+        String secondTripId = "TEST-STAFF-TRIP-2";
+        String driverAssignmentId = "TEST-STAFF-DUTY-1";
+        String managerAssignmentId = "TEST-STAFF-DUTY-2";
+        LocalDateTime start = LocalDateTime.of(2030, 1, 1, 8, 0);
+        String routeId = seededTrip().getRouteId();
+        List<Bus> buses = busService.getAllBuses();
+        String driverId = staffService.getAllDrivers().get(0).getId();
+        String managerId = staffService.getAllTripManagers().get(0).getId();
+        busTripService.scheduleTrip(new BusTrip(firstTripId, routeId, buses.get(0).getId(),
+                start, start.plusHours(2), TripStatus.PLANNED));
+        busTripService.scheduleTrip(new BusTrip(secondTripId, routeId, buses.get(1).getId(),
+                start.plusHours(1), start.plusHours(3), TripStatus.PLANNED));
+
+        try {
+            assertThrows(IllegalArgumentException.class, () -> dutyAssignmentService.assignDuty(
+                    new DutyAssignment(driverAssignmentId, firstTripId, driverId)));
+            assertThrows(IllegalArgumentException.class, () -> dutyAssignmentService.assignDuty(
+                    new DutyAssignment(managerAssignmentId, firstTripId, managerId, DutyRole.PRIMARY_DRIVER)));
+
+            dutyAssignmentService.assignDuty(new DutyAssignment(driverAssignmentId, firstTripId,
+                    driverId, DutyRole.PRIMARY_DRIVER));
+            DutyAssignment managerAssignment = dutyAssignmentService.assignDuty(
+                    new DutyAssignment(managerAssignmentId, firstTripId, managerId));
+            assertNull(managerAssignment.getRole());
+            assertThrows(IllegalArgumentException.class, () -> dutyAssignmentService.updateAssignment(
+                    driverAssignmentId, new DutyAssignment(driverAssignmentId, firstTripId, driverId)));
+            assertThrows(IllegalArgumentException.class, () -> dutyAssignmentService.updateAssignment(
+                    managerAssignmentId, new DutyAssignment(managerAssignmentId, firstTripId, managerId,
+                            DutyRole.RESERVE_DRIVER)));
+            assertThrows(IllegalArgumentException.class, () -> dutyAssignmentService.assignDuty(
+                    new DutyAssignment("TEST-STAFF-DUTY-OVERLAP", secondTripId, driverId,
+                            DutyRole.RESERVE_DRIVER)));
+        } finally {
+            dutyAssignmentService.deleteAssignment(managerAssignmentId);
+            dutyAssignmentService.deleteAssignment(driverAssignmentId);
+            dutyAssignmentService.deleteAssignment("TEST-STAFF-DUTY-OVERLAP");
+            busTripService.deleteTrip(firstTripId);
+            busTripService.deleteTrip(secondTripId);
+        }
+    }
+
+    @Test
+    void preventsTakingDownBusesWithPlannedTrips() {
+        Bus bus = busService.getBusById(seededTrip().getBusId());
+        Bus downBus = new Bus(bus.getId(), bus.getRegistrationNumber(), bus.getCapacity(),
+                BusStatus.DOWN, bus.getModel(), bus.getManufactureYear());
+        assertThrows(IllegalStateException.class, () -> busService.updateBus(bus.getId(), downBus));
+        assertEquals(BusStatus.ACTIVE, busService.getBusById(bus.getId()).getStatus());
+    }
+
+    private BusTrip seededTrip() {
+        return busTripService.getAllTrips().stream()
+                .filter(trip -> trip.getId().startsWith("TR-"))
+                .findFirst().orElseThrow();
     }
 }

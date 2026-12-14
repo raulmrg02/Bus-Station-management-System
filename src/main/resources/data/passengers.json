@@ -1,126 +1,126 @@
 [ {
-  "id" : "PSG-506",
+  "id" : "P-55FD7EF2",
   "name" : "Sofia Munteanu",
   "currency" : "EUR",
   "email" : "sofia.munteanu@example.com",
   "tickets" : [ {
-    "id" : "TCK-9007",
-    "tripId" : "TRIP-2026-05",
-    "passengerId" : "PSG-506",
+    "id" : "T-71C7CF2C",
+    "tripId" : "TR-0810A2D8",
+    "passengerId" : "P-55FD7EF2",
     "seatNumber" : "10B",
     "price" : 90.0
   } ]
 }, {
-  "id" : "PSG-507",
+  "id" : "P-9EF21F04",
   "name" : "Vlad Neagu",
   "currency" : "RON",
   "email" : "vlad.neagu@example.com",
   "tickets" : [ {
-    "id" : "TCK-9008",
-    "tripId" : "TRIP-2026-06",
-    "passengerId" : "PSG-507",
+    "id" : "T-C0F162AE",
+    "tripId" : "TR-083CF921",
+    "passengerId" : "P-9EF21F04",
     "seatNumber" : "14C",
     "price" : 160.0
   } ]
 }, {
-  "id" : "PSG-504",
+  "id" : "P-32CCB54C",
   "name" : "Ioana Stoica",
   "currency" : "RON",
   "email" : "ioana.stoica@example.com",
   "tickets" : [ {
-    "id" : "TCK-9004",
-    "tripId" : "TRIP-2026-03",
-    "passengerId" : "PSG-504",
+    "id" : "T-92EA0DCC",
+    "tripId" : "TR-7FADFBB4",
+    "passengerId" : "P-32CCB54C",
     "seatNumber" : "8A",
     "price" : 130.0
   } ]
 }, {
-  "id" : "PSG-505",
+  "id" : "P-4C1A2A76",
   "name" : "Radu Ene",
   "currency" : "RON",
   "email" : "radu.ene@example.com",
   "tickets" : [ {
-    "id" : "TCK-9006",
-    "tripId" : "TRIP-2026-04",
-    "passengerId" : "PSG-505",
+    "id" : "T-3CF8D9B5",
+    "tripId" : "TR-88C3A288",
+    "passengerId" : "P-4C1A2A76",
     "seatNumber" : "6A",
     "price" : 75.0
   }, {
     "id" : "T-78571005",
-    "tripId" : "TRIP-2026-05",
-    "passengerId" : "PSG-505",
+    "tripId" : "TR-0810A2D8",
+    "passengerId" : "P-4C1A2A76",
     "seatNumber" : "44",
     "price" : 0.03
   } ]
 }, {
-  "id" : "PSG-508",
+  "id" : "P-745BD76E",
   "name" : "Diana Pavel",
   "currency" : "RON",
   "email" : "diana.pavel@example.com",
   "tickets" : [ {
-    "id" : "TCK-9009",
-    "tripId" : "TRIP-2026-07",
-    "passengerId" : "PSG-508",
+    "id" : "T-C1DC2C56",
+    "tripId" : "TR-B1256CF5",
+    "passengerId" : "P-745BD76E",
     "seatNumber" : "3A",
     "price" : 55.0
   } ]
 }, {
-  "id" : "PSG-509",
+  "id" : "P-2E1FA85A",
   "name" : "Matei Ilie",
   "currency" : "RON",
   "email" : "matei.ilie@example.com",
   "tickets" : [ {
-    "id" : "TCK-9010",
-    "tripId" : "TRIP-2026-08",
-    "passengerId" : "PSG-509",
+    "id" : "T-2AD75894",
+    "tripId" : "TR-23F7B5A2",
+    "passengerId" : "P-2E1FA85A",
     "seatNumber" : "5B",
     "price" : 60.0
   } ]
 }, {
-  "id" : "PSG-510",
+  "id" : "P-BF4C0041",
   "name" : "Ana Popa",
   "currency" : "EUR",
   "email" : "ana.popa@example.com",
   "tickets" : [ ]
 }, {
-  "id" : "PSG-502",
+  "id" : "P-72BDEEB7",
   "name" : "Maria Georgescu",
   "currency" : "EUR",
   "email" : "maria.g@example.com",
   "tickets" : [ {
-    "id" : "TCK-9002",
-    "tripId" : "TRIP-2026-01",
-    "passengerId" : "PSG-502",
+    "id" : "T-7D01D925",
+    "tripId" : "TR-F60F9439",
+    "passengerId" : "P-72BDEEB7",
     "seatNumber" : "12B",
     "price" : 29.0
   } ]
 }, {
-  "id" : "PSG-503",
+  "id" : "P-3D8F4BC5",
   "name" : "Alexandru Marin",
   "currency" : "RON",
   "email" : "alex.marin@example.com",
   "tickets" : [ {
-    "id" : "TCK-9003",
-    "tripId" : "TRIP-2026-02",
-    "passengerId" : "PSG-503",
+    "id" : "T-81279790",
+    "tripId" : "TR-12C9994D",
+    "passengerId" : "P-3D8F4BC5",
     "seatNumber" : "4C",
     "price" : 110.0
   } ]
 }, {
-  "id" : "PSG-501",
+  "id" : "P-EA99F119",
   "name" : "Elena Radu",
   "currency" : "RON",
   "email" : "elena.radu@example.com",
   "tickets" : [ {
-    "id" : "TCK-9001",
-    "tripId" : "TRIP-2026-01",
-    "passengerId" : "PSG-501",
+    "id" : "T-ABEE5A1D",
+    "tripId" : "TR-F60F9439",
+    "passengerId" : "P-EA99F119",
     "seatNumber" : "12A",
     "price" : 145.0
   }, {
-    "id" : "TCK-9005",
-    "tripId" : "TRIP-2026-03",
-    "passengerId" : "PSG-501",
+    "id" : "T-6DEF258E",
+    "tripId" : "TR-7FADFBB4",
+    "passengerId" : "P-EA99F119",
     "seatNumber" : "8B",
     "price" : 130.0
   } ]

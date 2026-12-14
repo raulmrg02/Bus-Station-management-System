@@ -16,7 +16,7 @@ class BusStationManagementSystemApplicationTests {
 
     @Test
     void contextLoads() {
-        assertTrue(applicationContext.getBeansOfType(MemoryDataInitializer.class).isEmpty());
+        assertTrue(applicationContext.getBeansOfType(MemoryDataInitializer.class).containsKey("memoryDataInitializer"));
     }
 
 }
