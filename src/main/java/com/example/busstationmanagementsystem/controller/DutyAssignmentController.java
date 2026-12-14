@@ -2,7 +2,9 @@ package com.example.busstationmanagementsystem.controller;
 
 import com.example.busstationmanagementsystem.model.DutyAssignment;
 import com.example.busstationmanagementsystem.model.DutyRole;
+import com.example.busstationmanagementsystem.model.TripManager;
 import com.example.busstationmanagementsystem.service.DutyAssignmentService;
+import com.example.busstationmanagementsystem.service.StaffService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -19,14 +21,25 @@ import java.util.NoSuchElementException;
 public class DutyAssignmentController {
 
     private final DutyAssignmentService dutyAssignmentService;
+    private final StaffService staffService;
 
-    public DutyAssignmentController(DutyAssignmentService dutyAssignmentService) {
+    public DutyAssignmentController(DutyAssignmentService dutyAssignmentService, StaffService staffService) {
         this.dutyAssignmentService = dutyAssignmentService;
+        this.staffService = staffService;
     }
 
     @GetMapping
     public String getAllAssignments(Model model) {
-        model.addAttribute("assignments", dutyAssignmentService.getAllAssignments());
+        var assignments = dutyAssignmentService.getAllAssignments();
+        Map<String, String> roleLabels = new LinkedHashMap<>();
+        assignments.forEach(assignment -> {
+            String roleLabel = staffService.getStaffById(assignment.getStaffId()) instanceof TripManager
+                    ? "Trip Manager"
+                    : assignment.getRole().name();
+            roleLabels.put(assignment.getId(), roleLabel);
+        });
+        model.addAttribute("assignments", assignments);
+        model.addAttribute("roleLabels", roleLabels);
         return "duty-assignment/index";
     }
 
