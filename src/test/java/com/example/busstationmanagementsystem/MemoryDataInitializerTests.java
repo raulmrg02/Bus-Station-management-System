@@ -75,6 +75,25 @@ class MemoryDataInitializerTests {
     }
 
     @Test
+    void derivesStationTripsFromTripsAndTheirRoutes() {
+        List<BusStation> stations = busStationService.getAllStations();
+        List<BusTrip> trips = busTripService.getAllTrips();
+
+        assertEquals(10, stations.size());
+        for (BusStation station : stations) {
+            long expectedTripCount = trips.stream()
+                    .filter(trip -> {
+                        Route route = routeService.getRouteById(trip.getRouteId());
+                        return station.getId().equals(route.getOrigin().getId())
+                                || station.getId().equals(route.getDestination().getId());
+                    })
+                    .count();
+            assertEquals(expectedTripCount, station.getTrips().size(), station.getId());
+            assertEquals(2, station.getTrips().size(), station.getId());
+        }
+    }
+
+    @Test
     void rendersTheSeededRecordsInAllModelTables() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
         List<String> endpoints = List.of("buses", "stations", "routes", "trips", "passengers",

@@ -1,20 +1,29 @@
 package com.example.busstationmanagementsystem.service;
 
 import com.example.busstationmanagementsystem.model.BusStation;
+import com.example.busstationmanagementsystem.model.BusTrip;
+import com.example.busstationmanagementsystem.model.Route;
 import com.example.busstationmanagementsystem.repository.CrudRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 @Service
 public class BusStationService {
     private final CrudRepository<BusStation, String> stationRepository;
     private final RouteService routeService;
+    private final BusTripService busTripService;
 
-    public BusStationService(CrudRepository<BusStation, String> stationRepository, RouteService routeService) {
+    public BusStationService(CrudRepository<BusStation, String> stationRepository,
+                             RouteService routeService,
+                             BusTripService busTripService) {
         this.stationRepository = stationRepository;
         this.routeService = routeService;
+        this.busTripService = busTripService;
     }
 
     public BusStation registerStation(BusStation station) {
@@ -29,8 +38,10 @@ public class BusStationService {
     }
 
     public BusStation getStationById(String id) {
-        return stationRepository.findById(id)
+        BusStation station = stationRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Station not found: " + id));
+        populateTrips(List.of(station));
+        return station;
     }
 
     public BusStation updateStation(String id, BusStation updatedStation) {
@@ -70,6 +81,39 @@ public class BusStationService {
     }
 
     public List<BusStation> getAllStations() {
-        return stationRepository.findAll();
+        List<BusStation> stations = stationRepository.findAll();
+        populateTrips(stations);
+        return stations;
+    }
+
+    private void populateTrips(List<BusStation> stations) {
+        Map<String, Route> routesById = new HashMap<>();
+        for (Route route : routeService.getAllRoutes()) {
+            routesById.put(route.getId(), route);
+        }
+
+        Map<String, List<BusTrip>> tripsByStationId = new HashMap<>();
+        for (BusTrip trip : busTripService.getAllTrips()) {
+            Route route = routesById.get(trip.getRouteId());
+            if (route == null) {
+                continue;
+            }
+            addTrip(tripsByStationId, route.getOrigin(), trip);
+            addTrip(tripsByStationId, route.getDestination(), trip);
+        }
+
+        for (BusStation station : stations) {
+            station.setTrips(new ArrayList<>(tripsByStationId.getOrDefault(station.getId(), List.of())));
+        }
+    }
+
+    private void addTrip(Map<String, List<BusTrip>> tripsByStationId, BusStation station, BusTrip trip) {
+        if (station == null) {
+            return;
+        }
+        List<BusTrip> trips = tripsByStationId.computeIfAbsent(station.getId(), ignored -> new ArrayList<>());
+        if (trips.stream().noneMatch(existing -> existing.getId().equals(trip.getId()))) {
+            trips.add(trip);
+        }
     }
 }
