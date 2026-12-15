@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class PassengerService {
@@ -35,6 +37,25 @@ public class PassengerService {
 
     public List<Passenger> getAllPassengers() {
         return passengerRepository.findAll();
+    }
+
+    public List<Passenger> getAllPassengers(String sortBy, String direction) {
+        return getAllPassengers(sortBy, direction, Map.of());
+    }
+
+    public List<Passenger> getAllPassengers(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<Passenger> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "name" -> Sorting.comparingText(Passenger::getName);
+            case "currency" -> Sorting.comparingText(Passenger::getCurrency);
+            case "email" -> Sorting.comparingText(Passenger::getEmail);
+            default -> Sorting.comparingText(Passenger::getId);
+        };
+        List<Passenger> passengers = Filtering.filter(passengerRepository.findAll(), filters, Map.of(
+                "id", Passenger::getId,
+                "name", Passenger::getName,
+                "currency", Passenger::getCurrency,
+                "email", Passenger::getEmail));
+        return Sorting.sort(passengers, comparator, direction);
     }
 
     public Passenger updatePassenger(String id, Passenger updatedPassenger) {

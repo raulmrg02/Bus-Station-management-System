@@ -13,13 +13,27 @@
     <a th:href="@{/stations/new}">Add New Bus Station</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/stations}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Name <input type="text" name="name" th:value="${filters['name']}"></label>
+    <label>City <input type="text" name="city" th:value="${filters['city']}"></label>
+    <label>Trips Count min <input type="number" name="tripsMin" min="0" th:value="${filters['tripsMin']}"></label>
+    <label>Trips Count max <input type="number" name="tripsMax" min="0" th:value="${filters['tripsMax']}"></label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/stations}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>City</th>
-        <th>Trips Count</th>
+        <th><a th:href="@{/stations(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},city=${filters['city']},tripsMin=${filters['tripsMin']},tripsMax=${filters['tripsMax']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/stations(sort='name',direction=${sortField == 'name' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},city=${filters['city']},tripsMin=${filters['tripsMin']},tripsMax=${filters['tripsMax']})}">Name</a><span th:text="${sortField == 'name' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/stations(sort='city',direction=${sortField == 'city' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},city=${filters['city']},tripsMin=${filters['tripsMin']},tripsMax=${filters['tripsMax']})}">City</a><span th:text="${sortField == 'city' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/stations(sort='trips',direction=${sortField == 'trips' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},city=${filters['city']},tripsMin=${filters['tripsMin']},tripsMax=${filters['tripsMax']})}">Trips Count</a><span th:text="${sortField == 'trips' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>

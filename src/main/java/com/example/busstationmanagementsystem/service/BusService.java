@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class BusService {
@@ -75,5 +77,28 @@ public class BusService {
 
     public List<Bus> getAllBuses() {
         return busRepository.findAll();
+    }
+
+    public List<Bus> getAllBuses(String sortBy, String direction) {
+        return getAllBuses(sortBy, direction, Map.of());
+    }
+
+    public List<Bus> getAllBuses(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<Bus> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "registrationNumber" -> Sorting.comparingText(Bus::getRegistrationNumber);
+            case "capacity" -> Sorting.comparing(Bus::getCapacity);
+            case "model" -> Sorting.comparingText(Bus::getModel);
+            case "manufactureYear" -> Sorting.comparing(Bus::getManufactureYear);
+            case "status" -> Sorting.comparing(Bus::getStatus);
+            default -> Sorting.comparingText(Bus::getId);
+        };
+        List<Bus> buses = Filtering.filter(busRepository.findAll(), filters, Map.of(
+                "id", Bus::getId,
+                "registrationNumber", Bus::getRegistrationNumber,
+                "model", Bus::getModel,
+                "status", bus -> String.valueOf(bus.getStatus())));
+        buses = Filtering.numberRange(buses, filters, "capacity", Bus::getCapacity);
+        buses = Filtering.numberRange(buses, filters, "manufactureYear", Bus::getManufactureYear);
+        return Sorting.sort(buses, comparator, direction);
     }
 }

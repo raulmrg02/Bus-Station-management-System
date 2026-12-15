@@ -13,13 +13,41 @@
     <a th:href="@{/routes/new}">Add New Route</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/routes}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Origin
+        <select name="origin">
+            <option value="">All</option>
+            <option th:each="station : ${stations}" th:value="${station.id}"
+                    th:text="${station.name + ' (' + station.city + ')'}"
+                    th:selected="${filters['origin'] == station.id}"></option>
+        </select>
+    </label>
+    <label>Destination
+        <select name="destination">
+            <option value="">All</option>
+            <option th:each="station : ${stations}" th:value="${station.id}"
+                    th:text="${station.name + ' (' + station.city + ')'}"
+                    th:selected="${filters['destination'] == station.id}"></option>
+        </select>
+    </label>
+    <label>Distance min <input type="number" name="distanceMin" min="0" step="any" th:value="${filters['distanceMin']}"></label>
+    <label>Distance max <input type="number" name="distanceMax" min="0" step="any" th:value="${filters['distanceMax']}"></label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/routes}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Origin</th>
-        <th>Destination</th>
-        <th>Distance</th>
+        <th><a th:href="@{/routes(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},origin=${filters['origin']},destination=${filters['destination']},distanceMin=${filters['distanceMin']},distanceMax=${filters['distanceMax']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/routes(sort='origin',direction=${sortField == 'origin' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},origin=${filters['origin']},destination=${filters['destination']},distanceMin=${filters['distanceMin']},distanceMax=${filters['distanceMax']})}">Origin</a><span th:text="${sortField == 'origin' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/routes(sort='destination',direction=${sortField == 'destination' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},origin=${filters['origin']},destination=${filters['destination']},distanceMin=${filters['distanceMin']},distanceMax=${filters['distanceMax']})}">Destination</a><span th:text="${sortField == 'destination' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/routes(sort='distance',direction=${sortField == 'distance' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},origin=${filters['origin']},destination=${filters['destination']},distanceMin=${filters['distanceMin']},distanceMax=${filters['distanceMax']})}">Distance</a><span th:text="${sortField == 'distance' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>

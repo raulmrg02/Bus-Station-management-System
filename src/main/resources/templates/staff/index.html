@@ -13,13 +13,32 @@
     <a th:href="@{/staff/new}">Add New Staff Member</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/staff}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Name <input type="text" name="name" th:value="${filters['name']}"></label>
+    <label>Type
+        <select name="type">
+            <option value="">All</option>
+            <option th:each="type : ${staffTypes}" th:value="${type}" th:text="${type}"
+                    th:selected="${filters['type'] == type}"></option>
+        </select>
+    </label>
+    <label>Details <input type="text" name="details" th:value="${filters['details']}"></label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/staff}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Details</th>
+        <th><a th:href="@{/staff(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},type=${filters['type']},details=${filters['details']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/staff(sort='name',direction=${sortField == 'name' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},type=${filters['type']},details=${filters['details']})}">Name</a><span th:text="${sortField == 'name' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/staff(sort='type',direction=${sortField == 'type' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},type=${filters['type']},details=${filters['details']})}">Type</a><span th:text="${sortField == 'type' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/staff(sort='details',direction=${sortField == 'details' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},name=${filters['name']},type=${filters['type']},details=${filters['details']})}">Details</a><span th:text="${sortField == 'details' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>

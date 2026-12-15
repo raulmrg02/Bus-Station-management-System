@@ -24,8 +24,12 @@ public class PassengerController {
     }
 
     @GetMapping
-    public String getAllPassengers(Model model) {
-        model.addAttribute("passengers", passengerService.getAllPassengers());
+    public String getAllPassengers(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        model.addAttribute("passengers", passengerService.getAllPassengers(query.sort(), query.direction(), query.filters()));
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
         return "passenger/index";
     }
 

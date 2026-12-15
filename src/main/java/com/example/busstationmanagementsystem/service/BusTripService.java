@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class BusTripService {
@@ -73,6 +75,29 @@ public class BusTripService {
 
     public List<BusTrip> getAllTrips() {
         return busTripRepository.findAll();
+    }
+
+    public List<BusTrip> getAllTrips(String sortBy, String direction) {
+        return getAllTrips(sortBy, direction, Map.of());
+    }
+
+    public List<BusTrip> getAllTrips(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<BusTrip> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "routeId" -> Sorting.comparingText(BusTrip::getRouteId);
+            case "busId" -> Sorting.comparingText(BusTrip::getBusId);
+            case "startTime" -> Sorting.comparing(BusTrip::getStartTime);
+            case "arrivalTime" -> Sorting.comparing(BusTrip::getArrivalTime);
+            case "status" -> Sorting.comparing(BusTrip::getStatus);
+            default -> Sorting.comparingText(BusTrip::getId);
+        };
+        List<BusTrip> trips = Filtering.filter(busTripRepository.findAll(), filters, Map.of(
+                "id", BusTrip::getId,
+                "routeId", BusTrip::getRouteId,
+                "busId", BusTrip::getBusId,
+                "status", trip -> String.valueOf(trip.getStatus())));
+        trips = Filtering.dateTimeRange(trips, filters, "startTime", BusTrip::getStartTime);
+        trips = Filtering.dateTimeRange(trips, filters, "arrivalTime", BusTrip::getArrivalTime);
+        return Sorting.sort(trips, comparator, direction);
     }
 
     public List<BusTrip> getTripsByRoute(String routeId) {

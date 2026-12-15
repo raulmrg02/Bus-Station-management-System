@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class StaffService {
@@ -53,6 +55,29 @@ public class StaffService {
 
     public List<Staff> getAllStaff() {
         return staffRepository.findAll();
+    }
+
+    public List<Staff> getAllStaff(String sortBy, String direction) {
+        return getAllStaff(sortBy, direction, Map.of());
+    }
+
+    public List<Staff> getAllStaff(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<Staff> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "name" -> Sorting.comparingText(Staff::getName);
+            case "type" -> Sorting.comparingText(staff -> staff.getClass().getSimpleName());
+            case "details" -> Sorting.comparingText(staff -> staff instanceof Driver driver
+                    ? "Experience: " + driver.getYearsOfExperience() + " years"
+                    : "Employee Code: " + ((TripManager) staff).getEmployeeCode());
+            default -> Sorting.comparingText(Staff::getId);
+        };
+        List<Staff> staffMembers = Filtering.filter(staffRepository.findAll(), filters, Map.of(
+                "id", Staff::getId,
+                "name", Staff::getName,
+                "type", staff -> staff.getClass().getSimpleName(),
+                "details", staff -> staff instanceof Driver driver
+                        ? "Experience: " + driver.getYearsOfExperience() + " years"
+                        : "Employee Code: " + ((TripManager) staff).getEmployeeCode()));
+        return Sorting.sort(staffMembers, comparator, direction);
     }
 
     public List<Driver> getAllDrivers() {

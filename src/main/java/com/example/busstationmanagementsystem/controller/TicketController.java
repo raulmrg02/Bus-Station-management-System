@@ -27,8 +27,14 @@ public class TicketController {
     }
 
     @GetMapping
-    public String getAllTickets(Model model) {
-        model.addAttribute("tickets", ticketService.getAllTickets());
+    public String getAllTickets(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        model.addAttribute("tickets", ticketService.getAllTickets(query.sort(), query.direction(), query.filters()));
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
+        model.addAttribute("trips", busTripService.getAllTrips());
+        model.addAttribute("passengers", ticketService.getAllPassengers());
         return "ticket/index";
     }
 

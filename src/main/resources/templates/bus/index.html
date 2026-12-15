@@ -13,15 +13,37 @@
     <a th:href="@{/buses/new}">Add New Bus</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/buses}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Registration Number <input type="text" name="registrationNumber" th:value="${filters['registrationNumber']}"></label>
+    <label>Capacity min <input type="number" name="capacityMin" min="1" th:value="${filters['capacityMin']}"></label>
+    <label>Capacity max <input type="number" name="capacityMax" min="1" th:value="${filters['capacityMax']}"></label>
+    <label>Model <input type="text" name="model" th:value="${filters['model']}"></label>
+    <label>Manufacture Year min <input type="number" name="manufactureYearMin" th:value="${filters['manufactureYearMin']}"></label>
+    <label>Manufacture Year max <input type="number" name="manufactureYearMax" th:value="${filters['manufactureYearMax']}"></label>
+    <label>Status
+        <select name="status">
+            <option value="">All</option>
+            <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}" th:selected="${filters['status'] == status.name()}"></option>
+        </select>
+    </label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/buses}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Registration Number</th>
-        <th>Capacity</th>
-        <th>Model</th>
-        <th>Manufacture Year</th>
-        <th>Status</th>
+        <th><a th:href="@{/buses(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},registrationNumber=${filters['registrationNumber']},capacityMin=${filters['capacityMin']},capacityMax=${filters['capacityMax']},model=${filters['model']},manufactureYearMin=${filters['manufactureYearMin']},manufactureYearMax=${filters['manufactureYearMax']},status=${filters['status']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/buses(sort='registrationNumber',direction=${sortField == 'registrationNumber' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},registrationNumber=${filters['registrationNumber']},capacityMin=${filters['capacityMin']},capacityMax=${filters['capacityMax']},model=${filters['model']},manufactureYearMin=${filters['manufactureYearMin']},manufactureYearMax=${filters['manufactureYearMax']},status=${filters['status']})}">Registration Number</a><span th:text="${sortField == 'registrationNumber' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/buses(sort='capacity',direction=${sortField == 'capacity' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},registrationNumber=${filters['registrationNumber']},capacityMin=${filters['capacityMin']},capacityMax=${filters['capacityMax']},model=${filters['model']},manufactureYearMin=${filters['manufactureYearMin']},manufactureYearMax=${filters['manufactureYearMax']},status=${filters['status']})}">Capacity</a><span th:text="${sortField == 'capacity' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/buses(sort='model',direction=${sortField == 'model' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},registrationNumber=${filters['registrationNumber']},capacityMin=${filters['capacityMin']},capacityMax=${filters['capacityMax']},model=${filters['model']},manufactureYearMin=${filters['manufactureYearMin']},manufactureYearMax=${filters['manufactureYearMax']},status=${filters['status']})}">Model</a><span th:text="${sortField == 'model' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/buses(sort='manufactureYear',direction=${sortField == 'manufactureYear' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},registrationNumber=${filters['registrationNumber']},capacityMin=${filters['capacityMin']},capacityMax=${filters['capacityMax']},model=${filters['model']},manufactureYearMin=${filters['manufactureYearMin']},manufactureYearMax=${filters['manufactureYearMax']},status=${filters['status']})}">Manufacture Year</a><span th:text="${sortField == 'manufactureYear' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/buses(sort='status',direction=${sortField == 'status' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},registrationNumber=${filters['registrationNumber']},capacityMin=${filters['capacityMin']},capacityMax=${filters['capacityMax']},model=${filters['model']},manufactureYearMin=${filters['manufactureYearMin']},manufactureYearMax=${filters['manufactureYearMax']},status=${filters['status']})}">Status</a><span th:text="${sortField == 'status' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>

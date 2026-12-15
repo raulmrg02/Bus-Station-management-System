@@ -13,13 +13,47 @@
     <a th:href="@{/duty-assignments/new}">Add New Duty Assignment</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/duty-assignments}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Trip
+        <select name="tripId">
+            <option value="">All</option>
+            <option th:each="trip : ${trips}" th:value="${trip.id}"
+                    th:text="${trip.id + ' — ' + trip.startTime}"
+                    th:selected="${filters['tripId'] == trip.id}"></option>
+        </select>
+    </label>
+    <label>Staff
+        <select name="staffId">
+            <option value="">All</option>
+            <option th:each="staff : ${staffMembers}" th:value="${staff.id}"
+                    th:text="${staff.id + ' — ' + staff.name}"
+                    th:selected="${filters['staffId'] == staff.id}"></option>
+        </select>
+    </label>
+    <label>Role
+        <select name="role">
+            <option value="">All</option>
+            <option value="Trip Manager" th:selected="${filters['role'] == 'Trip Manager'}">Trip Manager</option>
+            <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"
+                    th:selected="${filters['role'] == role.name()}"></option>
+        </select>
+    </label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/duty-assignments}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Trip ID</th>
-        <th>Staff ID</th>
-        <th>Role</th>
+        <th><a th:href="@{/duty-assignments(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},staffId=${filters['staffId']},role=${filters['role']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/duty-assignments(sort='tripId',direction=${sortField == 'tripId' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},staffId=${filters['staffId']},role=${filters['role']})}">Trip ID</a><span th:text="${sortField == 'tripId' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/duty-assignments(sort='staffId',direction=${sortField == 'staffId' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},staffId=${filters['staffId']},role=${filters['role']})}">Staff ID</a><span th:text="${sortField == 'staffId' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/duty-assignments(sort='role',direction=${sortField == 'role' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},staffId=${filters['staffId']},role=${filters['role']})}">Role</a><span th:text="${sortField == 'role' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>

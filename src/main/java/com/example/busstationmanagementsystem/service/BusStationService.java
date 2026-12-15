@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class BusStationService {
@@ -84,6 +86,27 @@ public class BusStationService {
         List<BusStation> stations = stationRepository.findAll();
         populateTrips(stations);
         return stations;
+    }
+
+    public List<BusStation> getAllStations(String sortBy, String direction) {
+        return getAllStations(sortBy, direction, Map.of());
+    }
+
+    public List<BusStation> getAllStations(String sortBy, String direction, Map<String, String> filters) {
+        List<BusStation> stations = getAllStations();
+        Comparator<BusStation> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "name" -> Sorting.comparingText(BusStation::getName);
+            case "city" -> Sorting.comparingText(BusStation::getCity);
+            case "trips" -> Sorting.comparing(station -> station.getTrips().size());
+            default -> Sorting.comparingText(BusStation::getId);
+        };
+        stations = Filtering.filter(stations, filters, Map.of(
+                "id", BusStation::getId,
+                "name", BusStation::getName,
+                "city", BusStation::getCity));
+        stations = Filtering.numberRange(stations, filters, "trips",
+                station -> station.getTrips().size());
+        return Sorting.sort(stations, comparator, direction);
     }
 
     private void populateTrips(List<BusStation> stations) {

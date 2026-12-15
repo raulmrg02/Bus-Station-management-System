@@ -24,8 +24,13 @@ public class BusController {
     }
 
     @GetMapping
-    public String getAllBuses(Model model) {
-        model.addAttribute("busList", busService.getAllBuses());
+    public String getAllBuses(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        model.addAttribute("busList", busService.getAllBuses(query.sort(), query.direction(), query.filters()));
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
+        model.addAttribute("statuses", BusStatus.values());
         return "bus/index";
     }
 

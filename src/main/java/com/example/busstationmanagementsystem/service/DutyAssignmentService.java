@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class DutyAssignmentService {
@@ -55,6 +57,29 @@ public class DutyAssignmentService {
 
     public List<DutyAssignment> getAllAssignments() {
         return assignmentRepository.findAll();
+    }
+
+    public List<DutyAssignment> getAllAssignments(String sortBy, String direction) {
+        return getAllAssignments(sortBy, direction, Map.of());
+    }
+
+    public List<DutyAssignment> getAllAssignments(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<DutyAssignment> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "tripId" -> Sorting.comparingText(DutyAssignment::getTripId);
+            case "staffId" -> Sorting.comparingText(DutyAssignment::getStaffId);
+            case "role" -> Sorting.comparingText(assignment -> assignment.getRole() == null
+                    ? "Trip Manager"
+                    : assignment.getRole().name());
+            default -> Sorting.comparingText(DutyAssignment::getId);
+        };
+        List<DutyAssignment> assignments = Filtering.filter(assignmentRepository.findAll(), filters, Map.of(
+                "id", DutyAssignment::getId,
+                "tripId", DutyAssignment::getTripId,
+                "staffId", DutyAssignment::getStaffId,
+                "role", assignment -> assignment.getRole() == null
+                        ? "Trip Manager"
+                        : assignment.getRole().name()));
+        return Sorting.sort(assignments, comparator, direction);
     }
 
     public DutyAssignment updateAssignment(String id, DutyAssignment updatedAssignment) {

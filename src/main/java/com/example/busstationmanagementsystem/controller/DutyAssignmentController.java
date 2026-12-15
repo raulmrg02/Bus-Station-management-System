@@ -4,6 +4,7 @@ import com.example.busstationmanagementsystem.model.DutyAssignment;
 import com.example.busstationmanagementsystem.model.DutyRole;
 import com.example.busstationmanagementsystem.model.TripManager;
 import com.example.busstationmanagementsystem.service.DutyAssignmentService;
+import com.example.busstationmanagementsystem.service.BusTripService;
 import com.example.busstationmanagementsystem.service.StaffService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -22,15 +23,19 @@ public class DutyAssignmentController {
 
     private final DutyAssignmentService dutyAssignmentService;
     private final StaffService staffService;
+    private final BusTripService busTripService;
 
-    public DutyAssignmentController(DutyAssignmentService dutyAssignmentService, StaffService staffService) {
+    public DutyAssignmentController(DutyAssignmentService dutyAssignmentService, StaffService staffService,
+                                    BusTripService busTripService) {
         this.dutyAssignmentService = dutyAssignmentService;
         this.staffService = staffService;
+        this.busTripService = busTripService;
     }
 
     @GetMapping
-    public String getAllAssignments(Model model) {
-        var assignments = dutyAssignmentService.getAllAssignments();
+    public String getAllAssignments(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        var assignments = dutyAssignmentService.getAllAssignments(query.sort(), query.direction(), query.filters());
         Map<String, String> roleLabels = new LinkedHashMap<>();
         assignments.forEach(assignment -> {
             String roleLabel = staffService.getStaffById(assignment.getStaffId()) instanceof TripManager
@@ -40,6 +45,12 @@ public class DutyAssignmentController {
         });
         model.addAttribute("assignments", assignments);
         model.addAttribute("roleLabels", roleLabels);
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
+        model.addAttribute("trips", busTripService.getAllTrips());
+        model.addAttribute("staffMembers", staffService.getAllStaff());
+        model.addAttribute("roles", DutyRole.values());
         return "duty-assignment/index";
     }
 

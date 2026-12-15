@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class TicketService {
@@ -67,6 +69,27 @@ public class TicketService {
 
     public List<Ticket> getAllTickets() {
         return ticketRepository.findAll();
+    }
+
+    public List<Ticket> getAllTickets(String sortBy, String direction) {
+        return getAllTickets(sortBy, direction, Map.of());
+    }
+
+    public List<Ticket> getAllTickets(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<Ticket> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "tripId" -> Sorting.comparingText(Ticket::getTripId);
+            case "passengerId" -> Sorting.comparingText(Ticket::getPassengerId);
+            case "seatNumber" -> Sorting.comparingText(Ticket::getSeatNumber);
+            case "price" -> Sorting.comparing(Ticket::getPrice);
+            default -> Sorting.comparingText(Ticket::getId);
+        };
+        List<Ticket> tickets = Filtering.filter(ticketRepository.findAll(), filters, Map.of(
+                "id", Ticket::getId,
+                "tripId", Ticket::getTripId,
+                "passengerId", Ticket::getPassengerId,
+                "seatNumber", Ticket::getSeatNumber));
+        tickets = Filtering.numberRange(tickets, filters, "price", Ticket::getPrice);
+        return Sorting.sort(tickets, comparator, direction);
     }
 
     public Ticket updateTicket(String id, Ticket updatedTicket) {

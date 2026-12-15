@@ -27,8 +27,13 @@ public class RouteController {
     }
 
     @GetMapping
-    public String getAllRoutes(Model model) {
-        model.addAttribute("routes", routeService.getAllRoutes());
+    public String getAllRoutes(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        model.addAttribute("routes", routeService.getAllRoutes(query.sort(), query.direction(), query.filters()));
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
+        model.addAttribute("stations", stationService.getAllStations());
         return "route/index";
     }
 

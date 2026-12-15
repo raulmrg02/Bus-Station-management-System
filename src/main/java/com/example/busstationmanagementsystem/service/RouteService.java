@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Comparator;
+import java.util.Map;
 
 @Service
 public class RouteService {
@@ -43,6 +45,30 @@ public class RouteService {
 
     public List<Route> getAllRoutes() {
         return routeRepository.findAll();
+    }
+
+    public List<Route> getAllRoutes(String sortBy, String direction) {
+        return getAllRoutes(sortBy, direction, Map.of());
+    }
+
+    public List<Route> getAllRoutes(String sortBy, String direction, Map<String, String> filters) {
+        Comparator<Route> comparator = switch (sortBy == null ? "" : sortBy) {
+            case "origin" -> Sorting.comparingText(route -> route.getOrigin() == null
+                    ? null
+                    : route.getOrigin().getName() + " (" + route.getOrigin().getCity() + ")");
+            case "destination" -> Sorting.comparingText(route -> route.getDestination() == null
+                    ? null
+                    : route.getDestination().getName() + " (" + route.getDestination().getCity() + ")");
+            case "distance" -> Sorting.comparing(Route::getDistance);
+            default -> Sorting.comparingText(Route::getId);
+        };
+        List<Route> routes = Filtering.filter(routeRepository.findAll(), filters, Map.of(
+                "id", Route::getId,
+                "origin", route -> route.getOrigin() == null ? null : route.getOrigin().getId(),
+                "destination", route -> route.getDestination() == null ? null : route.getDestination().getId()));
+        routes = Filtering.numberRange(routes, filters, "distance",
+                route -> route.getDistance() == null ? 0 : route.getDistance().doubleValue());
+        return Sorting.sort(routes, comparator, direction);
     }
 
     public void updateStationReference(BusStation station) {

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -29,8 +30,13 @@ public class StaffController {
     }
 
     @GetMapping
-    public String getAllStaff(Model model) {
-        model.addAttribute("staffList", staffService.getAllStaff());
+    public String getAllStaff(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        model.addAttribute("staffList", staffService.getAllStaff(query.sort(), query.direction(), query.filters()));
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
+        model.addAttribute("staffTypes", List.of("Driver", "TripManager"));
         return "staff/index";
     }
 

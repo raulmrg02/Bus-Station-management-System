@@ -13,14 +13,43 @@
     <a th:href="@{/tickets/new}">Book New Ticket</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/tickets}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Trip
+        <select name="tripId">
+            <option value="">All</option>
+            <option th:each="trip : ${trips}" th:value="${trip.id}"
+                    th:text="${trip.id + ' — ' + trip.startTime}"
+                    th:selected="${filters['tripId'] == trip.id}"></option>
+        </select>
+    </label>
+    <label>Passenger
+        <select name="passengerId">
+            <option value="">All</option>
+            <option th:each="passenger : ${passengers}" th:value="${passenger.id}"
+                    th:text="${passenger.id + ' — ' + passenger.name}"
+                    th:selected="${filters['passengerId'] == passenger.id}"></option>
+        </select>
+    </label>
+    <label>Seat <input type="text" name="seatNumber" th:value="${filters['seatNumber']}"></label>
+    <label>Price min <input type="number" name="priceMin" min="0" step="any" th:value="${filters['priceMin']}"></label>
+    <label>Price max <input type="number" name="priceMax" min="0" step="any" th:value="${filters['priceMax']}"></label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/tickets}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Trip</th>
-        <th>Passenger</th>
-        <th>Seat</th>
-        <th>Price</th>
+        <th><a th:href="@{/tickets(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},passengerId=${filters['passengerId']},seatNumber=${filters['seatNumber']},priceMin=${filters['priceMin']},priceMax=${filters['priceMax']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/tickets(sort='tripId',direction=${sortField == 'tripId' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},passengerId=${filters['passengerId']},seatNumber=${filters['seatNumber']},priceMin=${filters['priceMin']},priceMax=${filters['priceMax']})}">Trip</a><span th:text="${sortField == 'tripId' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/tickets(sort='passengerId',direction=${sortField == 'passengerId' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},passengerId=${filters['passengerId']},seatNumber=${filters['seatNumber']},priceMin=${filters['priceMin']},priceMax=${filters['priceMax']})}">Passenger</a><span th:text="${sortField == 'passengerId' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/tickets(sort='seatNumber',direction=${sortField == 'seatNumber' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},passengerId=${filters['passengerId']},seatNumber=${filters['seatNumber']},priceMin=${filters['priceMin']},priceMax=${filters['priceMax']})}">Seat</a><span th:text="${sortField == 'seatNumber' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/tickets(sort='price',direction=${sortField == 'price' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},tripId=${filters['tripId']},passengerId=${filters['passengerId']},seatNumber=${filters['seatNumber']},priceMin=${filters['priceMin']},priceMax=${filters['priceMax']})}">Price</a><span th:text="${sortField == 'price' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>

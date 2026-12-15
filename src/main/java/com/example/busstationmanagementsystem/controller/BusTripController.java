@@ -2,7 +2,9 @@ package com.example.busstationmanagementsystem.controller;
 
 import com.example.busstationmanagementsystem.model.BusTrip;
 import com.example.busstationmanagementsystem.model.TripStatus;
+import com.example.busstationmanagementsystem.service.BusService;
 import com.example.busstationmanagementsystem.service.BusTripService;
+import com.example.busstationmanagementsystem.service.RouteService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -20,15 +22,27 @@ public class BusTripController {
 
     private final BusTripService tripService;
     private final Validator validator;
+    private final BusService busService;
+    private final RouteService routeService;
 
-    public BusTripController(BusTripService tripService, Validator validator) {
+    public BusTripController(BusTripService tripService, Validator validator,
+                             BusService busService, RouteService routeService) {
         this.tripService = tripService;
         this.validator = validator;
+        this.busService = busService;
+        this.routeService = routeService;
     }
 
     @GetMapping
-    public String getAllTrips(Model model) {
-        model.addAttribute("trips", tripService.getAllTrips());
+    public String getAllTrips(@RequestParam Map<String, String> parameters, Model model) {
+        ListQuery query = ListQuery.from(parameters);
+        model.addAttribute("trips", tripService.getAllTrips(query.sort(), query.direction(), query.filters()));
+        model.addAttribute("sortField", query.sort());
+        model.addAttribute("sortDirection", query.direction());
+        model.addAttribute("filters", query.filters());
+        model.addAttribute("statuses", TripStatus.values());
+        model.addAttribute("buses", busService.getAllBuses());
+        model.addAttribute("routes", routeService.getAllRoutes());
         return "bus-trip/index";
     }
 

@@ -13,15 +13,52 @@
     <a th:href="@{/trips/new}">Schedule New Trip</a>
 </p>
 
+<form class="filters" method="get" th:action="@{/trips}">
+    <input type="hidden" name="sort" th:value="${sortField}">
+    <input type="hidden" name="direction" th:value="${sortDirection}">
+    <label>ID <input type="text" name="id" th:value="${filters['id']}"></label>
+    <label>Route
+        <select name="routeId">
+            <option value="">All</option>
+            <option th:each="route : ${routes}" th:value="${route.id}"
+                    th:text="${route.id + ' — ' + route.origin.name + ' to ' + route.destination.name}"
+                    th:selected="${filters['routeId'] == route.id}"></option>
+        </select>
+    </label>
+    <label>Bus
+        <select name="busId">
+            <option value="">All</option>
+            <option th:each="bus : ${buses}" th:value="${bus.id}"
+                    th:text="${bus.id + ' — ' + bus.registrationNumber}"
+                    th:selected="${filters['busId'] == bus.id}"></option>
+        </select>
+    </label>
+    <label>Start from <input type="datetime-local" name="startTimeFrom" th:value="${filters['startTimeFrom']}"></label>
+    <label>Start to <input type="datetime-local" name="startTimeTo" th:value="${filters['startTimeTo']}"></label>
+    <label>Arrival from <input type="datetime-local" name="arrivalTimeFrom" th:value="${filters['arrivalTimeFrom']}"></label>
+    <label>Arrival to <input type="datetime-local" name="arrivalTimeTo" th:value="${filters['arrivalTimeTo']}"></label>
+    <label>Status
+        <select name="status">
+            <option value="">All</option>
+            <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}"
+                    th:selected="${filters['status'] == status.name()}"></option>
+        </select>
+    </label>
+    <div class="filter-actions">
+        <button type="submit">Filter</button>
+        <a th:href="@{/trips}">Clear</a>
+    </div>
+</form>
+
 <table border="1" cellpadding="6" cellspacing="0">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Route ID</th>
-        <th>Bus ID</th>
-        <th>Start Time</th>
-        <th>Arrival Time</th>
-        <th>Status</th>
+        <th><a th:href="@{/trips(sort='id',direction=${sortField == 'id' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},routeId=${filters['routeId']},busId=${filters['busId']},startTimeFrom=${filters['startTimeFrom']},startTimeTo=${filters['startTimeTo']},arrivalTimeFrom=${filters['arrivalTimeFrom']},arrivalTimeTo=${filters['arrivalTimeTo']},status=${filters['status']})}">ID</a><span th:text="${sortField == 'id' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/trips(sort='routeId',direction=${sortField == 'routeId' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},routeId=${filters['routeId']},busId=${filters['busId']},startTimeFrom=${filters['startTimeFrom']},startTimeTo=${filters['startTimeTo']},arrivalTimeFrom=${filters['arrivalTimeFrom']},arrivalTimeTo=${filters['arrivalTimeTo']},status=${filters['status']})}">Route ID</a><span th:text="${sortField == 'routeId' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/trips(sort='busId',direction=${sortField == 'busId' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},routeId=${filters['routeId']},busId=${filters['busId']},startTimeFrom=${filters['startTimeFrom']},startTimeTo=${filters['startTimeTo']},arrivalTimeFrom=${filters['arrivalTimeFrom']},arrivalTimeTo=${filters['arrivalTimeTo']},status=${filters['status']})}">Bus ID</a><span th:text="${sortField == 'busId' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/trips(sort='startTime',direction=${sortField == 'startTime' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},routeId=${filters['routeId']},busId=${filters['busId']},startTimeFrom=${filters['startTimeFrom']},startTimeTo=${filters['startTimeTo']},arrivalTimeFrom=${filters['arrivalTimeFrom']},arrivalTimeTo=${filters['arrivalTimeTo']},status=${filters['status']})}">Start Time</a><span th:text="${sortField == 'startTime' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/trips(sort='arrivalTime',direction=${sortField == 'arrivalTime' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},routeId=${filters['routeId']},busId=${filters['busId']},startTimeFrom=${filters['startTimeFrom']},startTimeTo=${filters['startTimeTo']},arrivalTimeFrom=${filters['arrivalTimeFrom']},arrivalTimeTo=${filters['arrivalTimeTo']},status=${filters['status']})}">Arrival Time</a><span th:text="${sortField == 'arrivalTime' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
+        <th><a th:href="@{/trips(sort='status',direction=${sortField == 'status' and sortDirection == 'asc' ? 'desc' : 'asc'},id=${filters['id']},routeId=${filters['routeId']},busId=${filters['busId']},startTimeFrom=${filters['startTimeFrom']},startTimeTo=${filters['startTimeTo']},arrivalTimeFrom=${filters['arrivalTimeFrom']},arrivalTimeTo=${filters['arrivalTimeTo']},status=${filters['status']})}">Status</a><span th:text="${sortField == 'status' ? (sortDirection == 'asc' ? ' ↑' : ' ↓') : ''}"></span></th>
         <th>Actions</th>
     </tr>
     </thead>
