@@ -26,7 +26,12 @@
     <br>
     <div>
         <label for="currency">Currency:</label><br>
-        <input type="text" id="currency" th:field="*{currency}" />
+        <select id="currency" th:field="*{currency}">
+            <option value="">Select currency</option>
+            <option value="RON">RON</option>
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
+        </select>
         <div th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}" style="color: red;"></div>
     </div>
     <br>

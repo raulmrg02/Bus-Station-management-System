@@ -45,6 +45,12 @@ abstract class AbstractCrudWorkflowTests {
             assertEquals(200, get("/" + endpoint + "/new").statusCode(), endpoint + " create form");
         }
 
+        String passengerForm = get("/passengers/new").body();
+        assertTrue(passengerForm.contains("<select id=\"currency\""), passengerForm);
+        assertTrue(passengerForm.contains("value=\"RON\""), passengerForm);
+        assertTrue(passengerForm.contains("value=\"EUR\""), passengerForm);
+        assertTrue(passengerForm.contains("value=\"USD\""), passengerForm);
+
         assertRedirect(post("/stations", fields(
                 "id", STATION_A, "name", "CRUD Station A", "city", "Oldtown")));
         assertRedirect(post("/stations", fields(
