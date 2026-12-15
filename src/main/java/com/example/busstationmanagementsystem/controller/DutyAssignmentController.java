@@ -57,8 +57,7 @@ public class DutyAssignmentController {
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         model.addAttribute("assignment", new DutyAssignment());
-        model.addAttribute("roles", DutyRole.values());
-        model.addAttribute("isUpdate", false);
+        addFormData(model, false);
         return "duty-assignment/form";
     }
 
@@ -66,8 +65,7 @@ public class DutyAssignmentController {
     public String showUpdateForm(@PathVariable("id") String id, Model model) {
         DutyAssignment assignment = dutyAssignmentService.getAssignmentById(id);
         model.addAttribute("assignment", assignment);
-        model.addAttribute("roles", DutyRole.values());
-        model.addAttribute("isUpdate", true);
+        addFormData(model, true);
         return "duty-assignment/form";
     }
 
@@ -77,16 +75,14 @@ public class DutyAssignmentController {
             BindingResult bindingResult,
             Model model) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("roles", DutyRole.values());
-            model.addAttribute("isUpdate", false);
+            addFormData(model, false);
             return "duty-assignment/form";
         }
         try {
             dutyAssignmentService.assignDuty(assignment);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             rejectFieldError(bindingResult, exception);
-            model.addAttribute("roles", DutyRole.values());
-            model.addAttribute("isUpdate", false);
+            addFormData(model, false);
             return "duty-assignment/form";
         }
         return "redirect:/duty-assignments";
@@ -98,19 +94,24 @@ public class DutyAssignmentController {
                                    BindingResult bindingResult,
                                    Model model) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("roles", DutyRole.values());
-            model.addAttribute("isUpdate", true);
+            addFormData(model, true);
             return "duty-assignment/form";
         }
         try {
             dutyAssignmentService.updateAssignment(id, assignment);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             rejectFieldError(bindingResult, exception);
-            model.addAttribute("roles", DutyRole.values());
-            model.addAttribute("isUpdate", true);
+            addFormData(model, true);
             return "duty-assignment/form";
         }
         return "redirect:/duty-assignments";
+    }
+
+    private void addFormData(Model model, boolean isUpdate) {
+        model.addAttribute("trips", busTripService.getAllTrips());
+        model.addAttribute("staffMembers", staffService.getAllStaff());
+        model.addAttribute("roles", DutyRole.values());
+        model.addAttribute("isUpdate", isUpdate);
     }
 
     private void rejectFieldError(BindingResult bindingResult, RuntimeException exception) {

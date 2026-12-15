@@ -49,8 +49,7 @@ public class BusTripController {
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         model.addAttribute("trip", new BusTrip());
-        model.addAttribute("statuses", TripStatus.values());
-        model.addAttribute("isUpdate", false);
+        addFormData(model, false);
         return "bus-trip/form";
     }
 
@@ -58,8 +57,7 @@ public class BusTripController {
     public String showUpdateForm(@PathVariable("id") String id, Model model) {
         BusTrip trip = tripService.getTripById(id);
         model.addAttribute("trip", trip);
-        model.addAttribute("statuses", TripStatus.values());
-        model.addAttribute("isUpdate", true);
+        addFormData(model, true);
         return "bus-trip/form";
     }
 
@@ -69,16 +67,14 @@ public class BusTripController {
             BindingResult bindingResult,
             Model model) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("statuses", TripStatus.values());
-            model.addAttribute("isUpdate", false);
+            addFormData(model, false);
             return "bus-trip/form";
         }
         try {
             tripService.scheduleTrip(trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             rejectFieldError(bindingResult, exception);
-            model.addAttribute("statuses", TripStatus.values());
-            model.addAttribute("isUpdate", false);
+            addFormData(model, false);
             return "bus-trip/form";
         }
         return "redirect:/trips";
@@ -103,18 +99,23 @@ public class BusTripController {
                                 violation.getMessageTemplate(), violation.getMessage()));
             }
             if (bindingResult.hasErrors()) {
-                model.addAttribute("statuses", TripStatus.values());
-                model.addAttribute("isUpdate", true);
+                addFormData(model, true);
                 return "bus-trip/form";
             }
             tripService.updateTrip(id, trip);
         } catch (IllegalArgumentException | IllegalStateException | NoSuchElementException exception) {
             rejectFieldError(bindingResult, exception);
-            model.addAttribute("statuses", TripStatus.values());
-            model.addAttribute("isUpdate", true);
+            addFormData(model, true);
             return "bus-trip/form";
         }
         return "redirect:/trips";
+    }
+
+    private void addFormData(Model model, boolean isUpdate) {
+        model.addAttribute("routes", routeService.getAllRoutes());
+        model.addAttribute("buses", busService.getAllBuses());
+        model.addAttribute("statuses", TripStatus.values());
+        model.addAttribute("isUpdate", isUpdate);
     }
 
     private void rejectFieldError(BindingResult bindingResult, RuntimeException exception) {

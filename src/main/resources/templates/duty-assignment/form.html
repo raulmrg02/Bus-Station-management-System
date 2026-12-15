@@ -18,13 +18,27 @@
     <br>
     <div>
         <label for="tripId">Trip ID:</label><br>
-        <input type="text" id="tripId" th:field="*{tripId}" />
+        <select id="tripId" th:field="*{tripId}">
+            <option value="">Select trip</option>
+            <option th:each="trip : ${trips}"
+                    th:value="${trip.id}"
+                    th:text="${trip.id + ' - Route: ' + trip.routeId}">
+                TRIP-1 - Route: ROUTE-1
+            </option>
+        </select>
         <div th:if="${#fields.hasErrors('tripId')}" th:errors="*{tripId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="staffId">Staff ID:</label><br>
-        <input type="text" id="staffId" th:field="*{staffId}" />
+        <select id="staffId" th:field="*{staffId}">
+            <option value="">Select staff member</option>
+            <option th:each="staff : ${staffMembers}"
+                    th:value="${staff.id}"
+                    th:text="${staff.id + ' - ' + staff.name}">
+                STAFF-1 - Alex Smith
+            </option>
+        </select>
         <div th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}" style="color: red;"></div>
     </div>
     <br>

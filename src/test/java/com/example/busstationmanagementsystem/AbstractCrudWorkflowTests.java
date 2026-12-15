@@ -70,8 +70,18 @@ abstract class AbstractCrudWorkflowTests {
         assertRedirect(post("/trips", fields(
                 "id", TRIP, "routeId", ROUTE, "busId", BUS, "startTime", "2027-01-15T08:30",
                 "arrivalTime", "2027-01-15T10:00", "status", "PLANNED")));
+        String tripForm = get("/trips/new").body();
+        assertTrue(tripForm.contains("<select id=\"routeId\""), tripForm);
+        assertTrue(tripForm.contains("value=\"" + ROUTE + "\""), tripForm);
+        assertTrue(tripForm.contains("<select id=\"busId\""), tripForm);
+        assertTrue(tripForm.contains("value=\"" + BUS + "\""), tripForm);
         assertRedirect(post("/duty-assignments", fields(
                 "id", ASSIGNMENT, "tripId", TRIP, "staffId", STAFF, "role", "PRIMARY_DRIVER")));
+        String assignmentForm = get("/duty-assignments/new").body();
+        assertTrue(assignmentForm.contains("<select id=\"tripId\""), assignmentForm);
+        assertTrue(assignmentForm.contains("value=\"" + TRIP + "\""), assignmentForm);
+        assertTrue(assignmentForm.contains("<select id=\"staffId\""), assignmentForm);
+        assertTrue(assignmentForm.contains("value=\"" + STAFF + "\""), assignmentForm);
         assertRedirect(post("/tickets", fields(
                 "id", TICKET, "tripId", TRIP, "passengerId", PASSENGER,
                 "seatNumber", "01A", "price", "25.00")));

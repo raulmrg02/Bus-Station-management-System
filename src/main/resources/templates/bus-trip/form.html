@@ -18,13 +18,27 @@
     <br>
     <div>
         <label for="routeId">Route ID:</label><br>
-        <input type="text" id="routeId" th:field="*{routeId}" />
+        <select id="routeId" th:field="*{routeId}">
+            <option value="">Select route</option>
+            <option th:each="route : ${routes}"
+                    th:value="${route.id}"
+                    th:text="${route.id}">
+                ROUTE-1
+            </option>
+        </select>
         <div th:if="${#fields.hasErrors('routeId')}" th:errors="*{routeId}" style="color: red;"></div>
     </div>
     <br>
     <div>
         <label for="busId">Bus ID:</label><br>
-        <input type="text" id="busId" th:field="*{busId}" />
+        <select id="busId" th:field="*{busId}">
+            <option value="">Select bus</option>
+            <option th:each="bus : ${buses}"
+                    th:value="${bus.id}"
+                    th:text="${bus.id + ' - ' + bus.registrationNumber}">
+                BUS-1 - REG-1
+            </option>
+        </select>
         <div th:if="${#fields.hasErrors('busId')}" th:errors="*{busId}" style="color: red;"></div>
     </div>
     <br>
